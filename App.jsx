@@ -1,0 +1,90 @@
+import React, { useState } from 'react';
+import {
+  Home, FolderKanban, WandSparkles, Box, Clapperboard, Layers3, Library,
+  Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
+  ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
+  Rotate3D, Move3D, Scaling, Eye, MoreHorizontal, Play, Clock3,
+  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole
+} from 'lucide-react';
+import ThreePreview from './ThreePreview.jsx';
+
+const nav = [
+  { title: 'ראשי', items: [['בית', Home], ['הפרויקטים שלי', FolderKanban]] },
+  { title: 'יצירה וסטודיו', items: [['מרכז היצירה', WandSparkles], ['מידול ועריכה', Box], ['אנימציה', Clapperboard], ['סטודיו סצנות', Layers3]] },
+  { title: 'משאבים', items: [['ספריית נכסים', Library]] },
+  { title: 'קהילה ולמידה', items: [['קהילת יוצרים', Users], ['מרכז למידה', GraduationCap]] }
+];
+const materials = [
+  { id:'chrome', name:'כרום מלוטש', sub:'מתכת • החזר אור גבוה', color:'#a8c8e8' },
+  { id:'gold', name:'זהב חם', sub:'מתכת • גימור יוקרתי', color:'#d69a43' },
+  { id:'violet', name:'סגול מט', sub:'משטח • גימור רך', color:'#9878ef' },
+  { id:'cyan', name:'טורקיז זוהר', sub:'זכוכית • אפקט זוהר', color:'#39d9df' },
+  { id:'rose', name:'ורוד פנינה', sub:'פנינה • החזר עדין', color:'#df8db4' }
+];
+
+function Brand() {
+  return <div className="brand"><div className="brand-mark"><span/><span/><span/></div><div><b>DIMORA<span> AI</span></b><small>CREATE BEYOND IMAGINATION</small></div></div>;
+}
+function App() {
+  const [page, setPage] = useState('בית');
+  const [material, setMaterial] = useState('chrome');
+  const [prompt, setPrompt] = useState('');
+  const [mode, setMode] = useState('מתחיל');
+  const [notice, setNotice] = useState('');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [tab, setTab] = useState('חומרים');
+  const activeMaterial = materials.find(m => m.id === material);
+  const go = p => { setPage(p); setMobileOpen(false); };
+  const create = () => setNotice('מנוע יצירת המודלים עדיין לא מחובר. אפשר להמשיך לעצב את סביבת העבודה ולחבר מנוע בהמשך.');
+  return <div className="app-shell">
+    <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
+      <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
+      <button className="workspace-switch"><div className="workspace-avatar">D</div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
+      <div className="nav-scroll">
+        {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
+      </div>
+      <div className="side-bottom">
+        <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>setNotice('מסלולי המנוי יתווספו בשלב מאוחר יותר.')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
+        <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
+        <div className="profile-row"><div className="profile-avatar">י</div><div><b>היוצר שלי</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
+      </div>
+    </aside>
+    {mobileOpen && <div className="scrim" onClick={()=>setMobileOpen(false)}/>}
+    <main className="main-area">
+      <header className="topbar">
+        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
+        <div className="topbar-actions"><div className="search-box"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>⌘ K</kbd></div><button className="icon-btn notification"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
+      </header>
+      {page==='בית' || page==='מרכז היצירה' ? <div className="page-content">
+        <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn"><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
+        <section className="hero-panel">
+          <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
+          <div className="hero-copy"><div className="pill"><Sparkles size={13}/> AI CREATION STUDIO</div><h2>תן לרעיון שלך<br/><span>לקבל צורה.</span></h2><p>תאר מה תרצה ליצור, העלה תמונה או שלב בין השניים. DIMORA תעזור לך להפוך את החזון למודל תלת־ממדי.</p>
+            <div className="prompt-box"><div className="prompt-modes"><button className="mode-active"><Type size={14}/> תיאור</button><button onClick={()=>setNotice('העלאת תמונות תופעל לאחר הוספת מערכת אחסון.') }><ImagePlus size={14}/> תמונה</button><button onClick={()=>setNotice('העלאת קבצים תופעל לאחר הוספת מערכת אחסון.') }><Upload size={14}/> קובץ</button></div><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="תאר את המודל שאתה מדמיין... למשל: חללית עתידנית עם משטחי מתכת ותאורה כחולה"/><div className="prompt-bottom"><span><Sparkles size={13}/> AI ילווה אותך בתהליך</span><button onClick={create} disabled={!prompt.trim()}><WandSparkles size={16}/> התחל ליצור</button></div></div>
+          </div>
+          <div className="hero-art"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="hero-object"><div className="hero-object-core"/></div><div className="float-tag tag-top"><span className="tag-pulse"/> יצירה חכמה</div><div className="float-tag tag-bottom"><Layers3 size={14}/> מודל תלת־ממדי</div><div className="art-caption">IMAGINE · CREATE · EXPLORE</div></div>
+        </section>
+        <section className="section-head"><div><h3>מרחב היצירה</h3><p>כל הכלים שלך, מחוברים לחוויית עבודה אחת.</p></div><button className="text-link" onClick={()=>go('מרכז היצירה')}>לכל הכלים <ArrowUpLeft size={15}/></button></section>
+        <div className="tool-grid">
+          {[
+            [Box,'מידול ועריכה','שליטה מדויקת בכל חלק במודל','blue','פתח סביבת מידול'],
+            [Clapperboard,'אנימציה','הפח חיים בדמויות ובאובייקטים','purple','פתח סטודיו אנימציה'],
+            [Layers3,'סטודיו סצנות','בנה עולמות וסביבות תלת־ממד','cyan','פתח סטודיו סצנות']
+          ].map(([Icon,title,desc,color,action])=><button className="tool-card" key={title} onClick={()=>go(title==='מידול ועריכה'?title:title==='אנימציה'?title:'סטודיו סצנות')}><div className={`tool-icon ${color}`}><Icon size={20}/></div><div className="tool-arrow"><ArrowUpLeft size={16}/></div><h4>{title}</h4><p>{desc}</p><span>{action}</span></button>)}
+        </div>
+        <section className="section-head lower-head"><div><h3>התחלה מהירה</h3><p>בחר נקודת פתיחה לפרויקט הבא שלך.</p></div></section>
+        <div className="quick-grid"><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-character"><span>✧</span></div><b>דמות תלת־ממדית</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-product"><span>◈</span></div><b>עיצוב מוצר</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-world"><span>✺</span></div><b>עולם פנטזיה</b><small>תבנית מוכנה</small></button></div>
+      </div> : page==='מידול ועריכה' ? <div className="studio-page">
+        <div className="studio-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WORKSPACE</div><h1>מידול <span>ועריכה</span></h1><p>סביבת עבודה תלת־ממדית לשליטה בכל פרט.</p></div><div className="mode-select"><span>סביבת עבודה</span><select value={mode} onChange={e=>setMode(e.target.value)}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></div></div>
+        <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools"><button title="הזזה"><Move3D size={16}/></button><button title="סיבוב"><Rotate3D size={16}/></button><button title="קנה מידה"><Scaling size={16}/></button><i/><button title="תצוגה"><Eye size={16}/></button><button><MoreHorizontal size={17}/></button></div></div><div className="viewport-stage"><ThreePreview material={material}/><div className="viewport-hint">גרור לסיבוב · גלול לשינוי מרחק</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
+          <aside className="properties-panel"><div className="panel-tabs"><button className={tab==='אובייקטים'?'selected':''} onClick={()=>setTab('אובייקטים')}>אובייקטים</button><button className={tab==='חומרים'?'selected':''} onClick={()=>setTab('חומרים')}>חומרים</button></div>
+            {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div><div className="object-row"><Box size={16}/><span>מודל לדוגמה</span><Eye size={15}/></div><button className="add-object" onClick={()=>setNotice('הוספת אובייקטים תופעל בשלב הבא.')}><Plus size={15}/> הוסף אובייקט</button></>}
+            <div className="properties-bottom"><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
+          </aside></div>
+      </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
+      <footer className="footer"><Brand/><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
+    </main>
+    {notice && <div className="toast"><div><Sparkles size={17}/></div><span>{notice}</span><button onClick={()=>setNotice('')}><X size={16}/></button></div>}
+  </div>;
+}
+export default App;
