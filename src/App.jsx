@@ -23,7 +23,7 @@ const materials = [
 ];
 
 function Brand() {
-  return <div className="brand"><div className="brand-mark"><span/><span/><span/></div><div><b>DIMORA<span> AI</span></b><small>CREATE BEYOND IMAGINATION</small></div></div>;
+  return <div className="brand"><div className="brand-mark" aria-label="DIMORA AI"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><defs><linearGradient id="dimora-mark-gradient" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stopColor="#59e6e3"/><stop offset=".52" stopColor="#7188ff"/><stop offset="1" stopColor="#bd83ff"/></linearGradient></defs><path d="M20 8.5 31.5 15v10L20 31.5 8.5 25V15L20 8.5Z" fill="none" stroke="url(#dimora-mark-gradient)" strokeWidth="2.2" strokeLinejoin="round"/><path d="M13 21c2.4-5.8 5.1-5.8 7 0s4.6 5.8 7 0" fill="none" stroke="url(#dimora-mark-gradient)" strokeWidth="2.7" strokeLinecap="round"/><path d="m18 16 6 4-6 4v-8Z" fill="#e5faff" opacity=".95"/></svg></div><div><b>DIMORA<span> AI</span></b><small>CREATE BEYOND IMAGINATION</small></div></div>;
 }
 function App() {
   const [page, setPage] = useState('בית');
