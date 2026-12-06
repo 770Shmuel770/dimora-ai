@@ -4,7 +4,7 @@ import {
   Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
   ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
   Rotate3D, Move3D, Scaling, MousePointer2, Eye, MoreHorizontal, Play, Clock3,
-  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole
+  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
@@ -38,6 +38,26 @@ function App() {
   const [sceneObjects, setSceneObjects] = useState([{id:'starter',type:'torus',name:'מודל לדוגמה'}]);
   const [selectedObject, setSelectedObject] = useState('starter');
   const addObject = (type, name) => { const id = `${type}-${Date.now()}`; setSceneObjects(items => [...items, {id,type,name}]); setSelectedObject(id); };
+  const renameObject = () => {
+    const current = sceneObjects.find(obj => obj.id === selectedObject);
+    if (!current) return;
+    const nextName = window.prompt('מה יהיה השם החדש של האובייקט?', current.name);
+    if (nextName && nextName.trim()) setSceneObjects(items => items.map(obj => obj.id === selectedObject ? {...obj, name:nextName.trim()} : obj));
+  };
+  const duplicateObject = () => {
+    const current = sceneObjects.find(obj => obj.id === selectedObject);
+    if (!current) return;
+    const id = current.type + '-' + Date.now();
+    setSceneObjects(items => [...items, {...current, id, name:current.name + ' - עותק'}]);
+    setSelectedObject(id);
+  };
+  const deleteObject = () => {
+    const current = sceneObjects.find(obj => obj.id === selectedObject);
+    if (!current || !window.confirm('למחוק את ' + current.name + ' מהסצנה?')) return;
+    const remaining = sceneObjects.filter(obj => obj.id !== selectedObject);
+    setSceneObjects(remaining);
+    setSelectedObject(remaining[0]?.id || null);
+  };
   const activeMaterial = materials.find(m => m.id === material);
   const go = p => { setPage(p); setMobileOpen(false); };
   const create = () => setNotice('מנוע יצירת המודלים עדיין לא מחובר. אפשר להמשיך לעצב את סביבת העבודה ולחבר מנוע בהמשך.');
@@ -89,7 +109,7 @@ function App() {
                 <i/><button title="תצוגה"><Eye size={16}/></button><button title="אפשרויות נוספות"><MoreHorizontal size={17}/></button>
               </div></div><div className="viewport-stage"><ThreePreview material={material} tool={tool} objects={sceneObjects} selectedId={selectedObject}/><div className="viewport-hint">{tool==='select' ? 'גרור לסיבוב · גלול לשינוי מרחק' : 'גרור את ידיות הכלי לשינוי המודל'}</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
           <aside className="properties-panel"><div className="panel-tabs"><button className={tab==='אובייקטים'?'selected':''} onClick={()=>setTab('אובייקטים')}>אובייקטים</button><button className={tab==='חומרים'?'selected':''} onClick={()=>setTab('חומרים')}>חומרים</button></div>
-            {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div>{sceneObjects.map(obj=><button key={obj.id} className={`object-row ${selectedObject===obj.id?'object-selected':''}`} onClick={()=>setSelectedObject(obj.id)}><Box size={16}/><span>{obj.name}</span>{selectedObject===obj.id?<Check size={15}/>:<Eye size={15}/>}</button>)}<div className="add-object-group"><span>הוסף אובייקט</span><div><button onClick={()=>addObject('cube','קובייה')}>+ קובייה</button><button onClick={()=>addObject('sphere','כדור')}>+ כדור</button><button onClick={()=>addObject('cone','חרוט')}>+ חרוט</button></div></div></>}
+            {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div>{sceneObjects.map(obj=><button key={obj.id} className={`object-row ${selectedObject===obj.id?'object-selected':''}`} onClick={()=>setSelectedObject(obj.id)}><Box size={16}/><span>{obj.name}</span>{selectedObject===obj.id?<Check size={15}/>:<Eye size={15}/>}</button>)}<div className="object-actions"><button onClick={renameObject} disabled={!selectedObject}><PencilLine size={14}/> שינוי שם</button><button onClick={duplicateObject} disabled={!selectedObject}><Copy size={14}/> שכפול</button><button className="delete-action" onClick={deleteObject} disabled={!selectedObject}><Trash2 size={14}/> מחיקה</button></div><div className="add-object-group"><span>הוסף אובייקט</span><div><button onClick={()=>addObject('cube','קובייה')}>+ קובייה</button><button onClick={()=>addObject('sphere','כדור')}>+ כדור</button><button onClick={()=>addObject('cone','חרוט')}>+ חרוט</button></div></div></>}
             <div className="properties-bottom"><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
