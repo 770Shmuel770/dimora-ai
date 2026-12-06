@@ -3,7 +3,7 @@ import {
   Home, FolderKanban, WandSparkles, Box, Clapperboard, Layers3, Library,
   Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
   ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
-  Rotate3D, Move3D, Scaling, Eye, MoreHorizontal, Play, Clock3,
+  Rotate3D, Move3D, Scaling, MousePointer2, Eye, MoreHorizontal, Play, Clock3,
   Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
@@ -34,6 +34,7 @@ function App() {
   const [notice, setNotice] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tab, setTab] = useState('חומרים');
+  const [tool, setTool] = useState('select');
   const activeMaterial = materials.find(m => m.id === material);
   const go = p => { setPage(p); setMobileOpen(false); };
   const create = () => setNotice('מנוע יצירת המודלים עדיין לא מחובר. אפשר להמשיך לעצב את סביבת העבודה ולחבר מנוע בהמשך.');
@@ -77,7 +78,13 @@ function App() {
         <div className="quick-grid"><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-character"><span>✧</span></div><b>דמות תלת־ממדית</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-product"><span>◈</span></div><b>עיצוב מוצר</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-world"><span>✺</span></div><b>עולם פנטזיה</b><small>תבנית מוכנה</small></button></div>
       </div> : page==='מידול ועריכה' ? <div className="studio-page">
         <div className="studio-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WORKSPACE</div><h1>מידול <span>ועריכה</span></h1><p>סביבת עבודה תלת־ממדית לשליטה בכל פרט.</p></div><div className="mode-select"><span>סביבת עבודה</span><select value={mode} onChange={e=>setMode(e.target.value)}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></div></div>
-        <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools"><button title="הזזה"><Move3D size={16}/></button><button title="סיבוב"><Rotate3D size={16}/></button><button title="קנה מידה"><Scaling size={16}/></button><i/><button title="תצוגה"><Eye size={16}/></button><button><MoreHorizontal size={17}/></button></div></div><div className="viewport-stage"><ThreePreview material={material}/><div className="viewport-hint">גרור לסיבוב · גלול לשינוי מרחק</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
+        <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools">
+                <button title="בחירה" aria-label="בחירה" className={tool==='select'?'tool-active':''} onClick={()=>setTool('select')}><MousePointer2 size={16}/></button>
+                <button title="הזזה" aria-label="הזזה" className={tool==='move'?'tool-active':''} onClick={()=>setTool('move')}><Move3D size={16}/></button>
+                <button title="סיבוב" aria-label="סיבוב" className={tool==='rotate'?'tool-active':''} onClick={()=>setTool('rotate')}><Rotate3D size={16}/></button>
+                <button title="קנה מידה" aria-label="קנה מידה" className={tool==='scale'?'tool-active':''} onClick={()=>setTool('scale')}><Scaling size={16}/></button>
+                <i/><button title="תצוגה"><Eye size={16}/></button><button title="אפשרויות נוספות"><MoreHorizontal size={17}/></button>
+              </div></div><div className="viewport-stage"><ThreePreview material={material} tool={tool}/><div className="viewport-hint">{tool==='select' ? 'גרור לסיבוב · גלול לשינוי מרחק' : 'גרור את ידיות הכלי לשינוי המודל'}</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
           <aside className="properties-panel"><div className="panel-tabs"><button className={tab==='אובייקטים'?'selected':''} onClick={()=>setTab('אובייקטים')}>אובייקטים</button><button className={tab==='חומרים'?'selected':''} onClick={()=>setTab('חומרים')}>חומרים</button></div>
             {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div><div className="object-row"><Box size={16}/><span>מודל לדוגמה</span><Eye size={15}/></div><button className="add-object" onClick={()=>setNotice('הוספת אובייקטים תופעל בשלב הבא.')}><Plus size={15}/> הוסף אובייקט</button></>}
             <div className="properties-bottom"><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
