@@ -7,6 +7,7 @@ import {
   Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
+import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
 
 const nav = [
   { title: 'ראשי', items: [['בית', Home], ['הפרויקטים שלי', FolderKanban]] },
@@ -23,7 +24,7 @@ const materials = [
 ];
 
 function Brand() {
-  return <div className="brand"><img src={`${import.meta.env.BASE_URL}לוגו תלת־ממדי עתידני DIMORA AI.png`} alt="DIMORA AI" /></div>;
+  return <div className="brand"><img src={dimoraLogo} alt="DIMORA AI" /></div>;
 }
 function App() {
   const [page, setPage] = useState('בית');
