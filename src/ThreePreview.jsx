@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
-export default function ThreePreview({ material = 'chrome' }) {
+export default function ThreePreview({ material = 'chrome', tool = 'select' }) {
   const mount = useRef(null);
   useEffect(() => {
     const host = mount.current;
@@ -44,6 +45,12 @@ export default function ThreePreview({ material = 'chrome' }) {
     const geometry = new THREE.TorusKnotGeometry(1.05, 0.34, 180, 28, 2, 3);
     const object = new THREE.Mesh(geometry, mat);
     scene.add(object);
+    const transform = new TransformControls(camera, renderer.domElement);
+    transform.attach(object);
+    transform.setMode(tool === 'move' ? 'translate' : tool === 'rotate' ? 'rotate' : 'scale');
+    transform.visible = tool !== 'select';
+    transform.enabled = tool !== 'select';
+    scene.add(transform.getHelper());
     scene.add(new THREE.HemisphereLight('#b9d9ff', '#17122b', 2.0));
     const key = new THREE.DirectionalLight('#ffffff', 3.2); key.position.set(3, 5, 4); scene.add(key);
     const rim = new THREE.PointLight('#5d7cff', 28, 18); rim.position.set(-4, 1, -2); scene.add(rim);
@@ -54,11 +61,12 @@ export default function ThreePreview({ material = 'chrome' }) {
     let lastY = 0;
     let interacted = false;
     const onPointerDown = (event) => {
+      if (tool !== 'select') return;
       dragging = true; interacted = true; lastX = event.clientX; lastY = event.clientY;
       renderer.domElement.setPointerCapture?.(event.pointerId);
     };
     const onPointerMove = (event) => {
-      if (!dragging) return;
+      if (tool !== 'select' || !dragging) return;
       theta -= (event.clientX - lastX) * 0.008;
       phi -= (event.clientY - lastY) * 0.008;
       lastX = event.clientX; lastY = event.clientY;
@@ -96,9 +104,10 @@ export default function ThreePreview({ material = 'chrome' }) {
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointercancel', onPointerUp);
       renderer.domElement.removeEventListener('wheel', onWheel);
+      transform.dispose();
       geometry.dispose(); mat.dispose(); renderer.dispose();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
     };
-  }, [material]);
+  }, [material, tool]);
   return <div className="three-preview" ref={mount} aria-label="תצוגת מודל תלת־ממדי" />;
 }
