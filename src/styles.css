@@ -27,3 +27,36 @@
 
 /* Local Blender bridge panel */
 .bridge-card{padding:12px;margin:0 0 14px;background:linear-gradient(145deg,#172641,#151d32);border:1px solid #344a70;border-radius:10px}.bridge-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.bridge-card-head b{font-size:11px;color:#e0eaff}.bridge-state{font-size:8px;color:#f4c879;background:#45351e;padding:4px 7px;border-radius:20px;white-space:nowrap}.bridge-state.online{color:#8ce4c2;background:#183c37}.bridge-card p{font-size:9px;line-height:1.6;color:#91a2c2;margin:8px 0}.bridge-check{width:100%;padding:8px;border:1px solid #536da5;background:#263b63;color:#e2edff;border-radius:7px;font-size:9px;cursor:pointer}.bridge-check:disabled,.bridge-actions button:disabled{opacity:.5;cursor:wait}.bridge-token-label{display:block;font-size:9px;color:#aebddd;margin:11px 0 5px}.bridge-token-input{width:100%;box-sizing:border-box;padding:8px 9px;background:#0d1526;border:1px solid #354765;border-radius:7px;color:#e8f0ff;font-size:9px;outline:none;direction:ltr;text-align:left}.bridge-token-input:focus{border-color:#65cbd7}.bridge-actions{display:flex;gap:6px;margin-top:8px}.bridge-actions button{flex:1;padding:8px 5px;border:1px solid #3c6382;background:#19364b;color:#a8e8ed;border-radius:7px;font-size:9px;cursor:pointer}.bridge-card>small{display:block;color:#7184a7;font-size:8px;line-height:1.5;margin-top:8px}
+
+
+/* Blender Link — refined compact integration card */
+.bridge-card{position:relative;isolation:isolate;overflow:hidden;padding:13px;margin:0 0 16px;background:linear-gradient(150deg,#192b49 0%,#111b30 58%,#171a35 100%);border:1px solid #40577f;border-radius:13px;box-shadow:0 10px 28px #050a1680,inset 0 1px #ffffff0b}
+.bridge-card:before{content:"";position:absolute;z-index:-1;width:120px;height:120px;top:-65px;left:-45px;border-radius:50%;background:#5b8dff35;filter:blur(28px);pointer-events:none}
+.bridge-card-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.bridge-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.bridge-brand-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:9px;color:#9cebf0;background:linear-gradient(145deg,#285b75,#283a68);border:1px solid #5484a0}
+.bridge-brand>div{min-width:0}
+.bridge-brand b{display:block;color:#f0f5ff;font-size:11px;letter-spacing:.15px}
+.bridge-brand small{display:block;margin-top:2px;color:#8fa4c7;font-size:8px}
+.bridge-state{display:inline-flex;align-items:center;gap:5px;max-width:88px;overflow:hidden;text-overflow:ellipsis;font-size:8px;color:#f5d18a;background:#4a3824;border:1px solid #8a653a66;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.bridge-state i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#efb85c;box-shadow:0 0 7px #efb85c88}
+.bridge-state.online{color:#a1f0d0;background:#173d3a;border-color:#3c9a7b66}
+.bridge-state.online i{background:#64e3b4;box-shadow:0 0 7px #64e3b488}
+.bridge-description{font-size:9px;line-height:1.65;color:#a5b4d0;margin:10px 0 11px}
+.bridge-check{width:100%;min-height:33px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 9px;border:1px solid #6888d1;background:linear-gradient(100deg,#385ca2,#514b9a);color:#fff;border-radius:8px;font-size:9px;font-weight:650;cursor:pointer;box-shadow:0 4px 13px #273e8760;transition:filter .18s,transform .18s}
+.bridge-check:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}
+.bridge-check:disabled{opacity:.6;cursor:wait}
+.bridge-divider{display:flex;align-items:center;gap:8px;margin:12px 0 9px;color:#788cab;font-size:8px}
+.bridge-divider:before,.bridge-divider:after{content:"";height:1px;flex:1;background:#344461}
+.bridge-token-label{display:block;font-size:9px;font-weight:600;color:#c3d1e9;margin:0 0 5px}
+.bridge-token-input{width:100%;box-sizing:border-box;height:34px;padding:0 9px;background:#0a1222;border:1px solid #344765;border-radius:7px;color:#edf4ff;font-size:9px;outline:none;direction:ltr;text-align:left;transition:border-color .18s,box-shadow .18s}
+.bridge-token-input::placeholder{color:#657796}
+.bridge-token-input:focus{border-color:#68cbd9;box-shadow:0 0 0 3px #53c6d51c}
+.bridge-actions{display:flex;gap:7px;margin-top:8px}
+.bridge-actions button{min-height:32px;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 5px;border:1px solid #3c6983;background:linear-gradient(145deg,#1b4054,#193148);color:#b5edf0;border-radius:7px;font-size:9px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s}
+.bridge-actions button:hover:not(:disabled){background:#24546a;border-color:#65b5c2}
+.bridge-actions button:disabled{opacity:.35;cursor:not-allowed}
+.bridge-sphere-icon{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+.bridge-security{display:flex;align-items:center;gap:5px;color:#8092b2;font-size:8px;line-height:1.5;margin-top:10px}
+.bridge-security svg{flex:0 0 auto;color:#8badd0}
+@media(max-width:800px){.bridge-card{max-width:none}.bridge-description{font-size:10px}.bridge-security{font-size:9px}}
