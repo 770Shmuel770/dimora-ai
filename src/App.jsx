@@ -71,7 +71,7 @@ function App() {
       const response = await fetch('http://127.0.0.1:8765/health', { method: 'GET', cache: 'no-store', credentials: 'omit' });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error('Blender לא אישר את החיבור.');
-      setBridgeStatus('מחובר ל־Blender ' + (data.blender || ''));
+      setBridgeStatus('מחובר');
       setNotice('החיבור ל־Blender הצליח!');
     } catch (error) {
       setBridgeStatus('לא ניתן להתחבר');
@@ -95,7 +95,7 @@ function App() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || 'הפקודה נכשלה');
-      setBridgeStatus('מחובר ומוכן');
+      setBridgeStatus('מחובר');
       setNotice(type === 'cube' ? 'נשלחה קובייה חדשה ל־Blender!' : 'נשלח כדור חדש ל־Blender!');
     } catch (error) {
       setNotice(error.message === 'Failed to fetch'
