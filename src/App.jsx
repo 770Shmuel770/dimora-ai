@@ -32,6 +32,9 @@ function App() {
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState('מתחיל');
   const [notice, setNotice] = useState('');
+  const [bridgeToken, setBridgeToken] = useState('');
+  const [bridgeStatus, setBridgeStatus] = useState('לא נבדק');
+  const [bridgeBusy, setBridgeBusy] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tab, setTab] = useState('חומרים');
   const [tool, setTool] = useState('select');
@@ -60,7 +63,48 @@ function App() {
   };
   const activeMaterial = materials.find(m => m.id === material);
   const go = p => { setPage(p); setMobileOpen(false); };
-  const create = () => setNotice('מנוע יצירת המודלים עדיין לא מחובר. אפשר להמשיך לעצב את סביבת העבודה ולחבר מנוע בהמשך.');
+  const create = () => setNotice('מנוע יצירת מודלים מטקסט ותמונות עדיין לא מחובר. כרגע אפשר לשלוח צורות בסיסיות ל־Blender דרך החיבור המקומי.');
+  const checkBlenderBridge = async () => {
+    setBridgeBusy(true);
+    setBridgeStatus('בודק חיבור...');
+    try {
+      const response = await fetch('http://127.0.0.1:8765/health', { method: 'GET', cache: 'no-store', credentials: 'omit' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error('Blender לא אישר את החיבור.');
+      setBridgeStatus('מחובר ל־Blender ' + (data.blender || ''));
+      setNotice('החיבור ל־Blender הצליח!');
+    } catch (error) {
+      setBridgeStatus('לא ניתן להתחבר');
+      setNotice('לא הצלחנו להגיע ל־Blender. ודא שהגשר פועל ב־Blender ואשר לדפדפן גישה לרשת המקומית אם תתבקש.');
+    } finally {
+      setBridgeBusy(false);
+    }
+  };
+  const sendObjectToBlender = async (type) => {
+    if (!bridgeToken.trim()) {
+      setNotice('תחילה הדבק את המפתח המקומי שהעתקת מ־Blender.');
+      return;
+    }
+    setBridgeBusy(true);
+    try {
+      const response = await fetch('http://127.0.0.1:8765/v1/objects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + bridgeToken.trim() },
+        body: JSON.stringify({ type }),
+        credentials: 'omit'
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || 'הפקודה נכשלה');
+      setBridgeStatus('מחובר ומוכן');
+      setNotice(type === 'cube' ? 'נשלחה קובייה חדשה ל־Blender!' : 'נשלח כדור חדש ל־Blender!');
+    } catch (error) {
+      setNotice(error.message === 'Failed to fetch'
+        ? 'החיבור נחסם או נותק. בדוק שהגשר פועל ואשר גישה לרשת המקומית בדפדפן.'
+        : 'Blender החזיר שגיאה: ' + error.message);
+    } finally {
+      setBridgeBusy(false);
+    }
+  };
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
       <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
@@ -110,7 +154,15 @@ function App() {
               </div></div><div className="viewport-stage"><ThreePreview material={material} tool={tool} objects={sceneObjects} selectedId={selectedObject}/><div className="viewport-hint">{tool==='select' ? 'גרור לסיבוב · גלול לשינוי מרחק' : 'גרור את ידיות הכלי לשינוי המודל'}</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
           <aside className="properties-panel"><div className="panel-tabs"><button className={tab==='אובייקטים'?'selected':''} onClick={()=>setTab('אובייקטים')}>אובייקטים</button><button className={tab==='חומרים'?'selected':''} onClick={()=>setTab('חומרים')}>חומרים</button></div>
             {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div>{sceneObjects.map(obj=><button key={obj.id} className={`object-row ${selectedObject===obj.id?'object-selected':''}`} onClick={()=>setSelectedObject(obj.id)}><Box size={16}/><span>{obj.name}</span>{selectedObject===obj.id?<Check size={15}/>:<Eye size={15}/>}</button>)}<div className="object-actions"><button onClick={renameObject} disabled={!selectedObject}><PencilLine size={14}/> שינוי שם</button><button onClick={duplicateObject} disabled={!selectedObject}><Copy size={14}/> שכפול</button><button className="delete-action" onClick={deleteObject} disabled={!selectedObject}><Trash2 size={14}/> מחיקה</button></div><div className="add-object-group"><span>הוסף אובייקט</span><div><button onClick={()=>addObject('cube','קובייה')}>+ קובייה</button><button onClick={()=>addObject('sphere','כדור')}>+ כדור</button><button onClick={()=>addObject('cone','חרוט')}>+ חרוט</button></div></div></>}
-            <div className="properties-bottom"><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
+            <div className="properties-bottom"><div className="bridge-card">
+              <div className="bridge-card-head"><b>חיבור ל־Blender</b><span className={bridgeStatus.startsWith('מחובר') ? 'bridge-state online' : 'bridge-state'}>{bridgeStatus}</span></div>
+              <p>הגשר המקומי מאפשר ל־DIMORA לשלוח צורות בסיסיות לתוכנת Blender במחשב שלך.</p>
+              <button className="bridge-check" onClick={checkBlenderBridge} disabled={bridgeBusy}>{bridgeBusy ? 'בודק...' : 'בדוק חיבור ל־Blender'}</button>
+              <label className="bridge-token-label" htmlFor="bridge-token">המפתח המקומי מ־Blender</label>
+              <input id="bridge-token" className="bridge-token-input" type="password" autoComplete="off" value={bridgeToken} onChange={e=>setBridgeToken(e.target.value)} placeholder="הדבק כאן את המפתח שהועתק"/>
+              <div className="bridge-actions"><button onClick={()=>sendObjectToBlender('cube')} disabled={bridgeBusy || !bridgeToken.trim()}>שלח קובייה</button><button onClick={()=>sendObjectToBlender('sphere')} disabled={bridgeBusy || !bridgeToken.trim()}>שלח כדור</button></div>
+              <small>המפתח נשמר בזיכרון של העמוד בלבד ואינו נשמר באתר.</small>
+            </div><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
