@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "127.0.0.1"
 PORT = 8765
+BLENDER_VERSION = bpy.app.version_string
 ALLOWED_ORIGINS = {
     "https://770shmuel770.github.io",
     "http://localhost:5173",
@@ -100,7 +101,7 @@ class _Handler(BaseHTTPRequestHandler):
         self._send(200, {
             "ok": True,
             "service": "DIMORA Bridge",
-            "blender": bpy.app.version_string,
+            "blender": BLENDER_VERSION,
             "message": "Blender is connected locally",
         }, origin)
 
@@ -159,6 +160,16 @@ class DIMORA_OT_bridge_start(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class DIMORA_OT_bridge_copy_token(bpy.types.Operator):
+    bl_idname = "dimora.bridge_copy_token"
+    bl_label = "העתק מפתח"
+
+    def execute(self, context):
+        context.window_manager.clipboard = _token
+        self.report({"INFO"}, "המפתח הועתק ללוח")
+        return {"FINISHED"}
+
+
 class DIMORA_OT_bridge_stop(bpy.types.Operator):
     bl_idname = "dimora.bridge_stop"
     bl_label = "עצור חיבור מקומי"
@@ -196,13 +207,14 @@ class DIMORA_PT_bridge_panel(bpy.types.Panel):
             layout.operator("dimora.bridge_start", icon="PLAY")
         layout.separator()
         layout.label(text="מפתח מקומי (לשמירה פרטית):")
-        layout.label(text=_token[:8] + "..." + _token[-4:])
+        layout.operator("dimora.bridge_copy_token", icon="COPYDOWN")
         layout.label(text="אין לשתף את המפתח או לפרסם אותו.")
 
 
 _classes = (
     DIMORA_OT_bridge_start,
     DIMORA_OT_bridge_stop,
+    DIMORA_OT_bridge_copy_token,
     DIMORA_PT_bridge_panel,
 )
 
