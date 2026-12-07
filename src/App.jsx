@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home, FolderKanban, WandSparkles, Box, Clapperboard, Layers3, Library,
   Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
@@ -32,8 +32,20 @@ function App() {
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState('מתחיל');
   const [notice, setNotice] = useState('');
-  const [bridgeToken, setBridgeToken] = useState('');
-  const [bridgeStatus, setBridgeStatus] = useState('לא נבדק');
+  const [bridgeToken, setBridgeToken] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dimora-bridge-session') || 'null');
+      if (saved?.token && saved.expiresAt > Date.now()) return saved.token;
+      localStorage.removeItem('dimora-bridge-session');
+    } catch {}
+    return '';
+  });
+  const [bridgeStatus, setBridgeStatus] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dimora-bridge-session') || 'null');
+      return saved?.token && saved.expiresAt > Date.now() ? 'בודק חיבור...' : 'לא נבדק';
+    } catch { return 'לא נבדק'; }
+  });
   const [bridgeBusy, setBridgeBusy] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tab, setTab] = useState('חומרים');
@@ -60,6 +72,25 @@ function App() {
     const remaining = sceneObjects.filter(obj => obj.id !== selectedObject);
     setSceneObjects(remaining);
     setSelectedObject(remaining[0]?.id || null);
+  };
+  useEffect(() => {
+    if (bridgeToken) checkBlenderBridge();
+  }, []);
+
+  const saveBridgeToken = value => {
+    setBridgeToken(value);
+    try {
+      if (value.trim()) {
+        localStorage.setItem('dimora-bridge-session', JSON.stringify({
+          token: value.trim(),
+          expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+        }));
+      } else {
+        localStorage.removeItem('dimora-bridge-session');
+      }
+    } catch {
+      setNotice('לא ניתן לשמור את המפתח בדפדפן. אפשר להדביק אותו מחדש.');
+    }
   };
   const activeMaterial = materials.find(m => m.id === material);
   const go = p => { setPage(p); setMobileOpen(false); };
@@ -160,9 +191,9 @@ function App() {
               <button className="bridge-check" onClick={checkBlenderBridge} disabled={bridgeBusy}><Sparkles size={14}/>{bridgeBusy ? 'בודק חיבור...' : 'בדיקת חיבור'}</button>
               <div className="bridge-divider"><span>אימות מאובטח</span></div>
               <label className="bridge-token-label" htmlFor="bridge-token">המפתח המקומי שלך</label>
-              <input id="bridge-token" className="bridge-token-input" type="password" autoComplete="off" value={bridgeToken} onChange={e=>setBridgeToken(e.target.value)} placeholder="הדבק מפתח שהועתק מ־Blender"/>
+              <input id="bridge-token" className="bridge-token-input" type="password" autoComplete="off" value={bridgeToken} onChange={e=>saveBridgeToken(e.target.value)} placeholder="הדבק מפתח שהועתק מ־Blender"/>
               <div className="bridge-actions"><button onClick={()=>sendObjectToBlender('cube')} disabled={bridgeBusy || !bridgeToken.trim()}><Box size={14}/> קובייה</button><button onClick={()=>sendObjectToBlender('sphere')} disabled={bridgeBusy || !bridgeToken.trim()}><span className="bridge-sphere-icon"/> כדור</button></div>
-              <small className="bridge-security"><LockKeyhole size={11}/> המפתח נשאר בזיכרון העמוד בלבד.</small>
+              <small className="bridge-security"><LockKeyhole size={11}/> המפתח נשמר במחשב זה למשך 7 ימים.</small>
             </section><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
