@@ -14,8 +14,8 @@ The provider must support image-to-3D and return a downloadable mesh, preferably
 
 - The official TripoSR demo has a ZeroGPU migration in its history and uses the `spaces.GPU` decorator.
 - Hugging Face documents ZeroGPU as shared, dynamically allocated GPU access.
-- Current documented daily quota: 5 minutes for a free logged-in account and 2 minutes for unauthenticated users. Queue priority and availability vary.
-- Free personal accounts have limits on the number of ZeroGPU Spaces.
+- Current documented daily quota: 5 minutes for a free logged-in visitor and 2 minutes for an unauthenticated visitor. Queue priority and availability vary. The quota is associated with the visitor using the GPU, not a shared unlimited pool for DIMORA users.
+- Free personal accounts in good standing can host up to 2 ZeroGPU Spaces; hosting also has account eligibility requirements.
 - This may be useful for a proof of concept, but it is not a reliable unlimited production backend. A public DIMORA service would need a separate capacity plan and must not silently incur charges.
 
 References:
