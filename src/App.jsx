@@ -7,6 +7,7 @@ import {
   Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
+import CreationCenter from './CreationCenter.jsx';
 import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
 
 const nav = [
@@ -155,7 +156,7 @@ function App() {
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
         <div className="topbar-actions"><div className="search-box"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>⌘ K</kbd></div><button className="icon-btn notification"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
       </header>
-      {page==='בית' || page==='מרכז היצירה' ? <div className="page-content">
+      {page==='בית' ? <div className="page-content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn"><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
         <section className="hero-panel">
           <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
@@ -174,7 +175,7 @@ function App() {
         </div>
         <section className="section-head lower-head"><div><h3>התחלה מהירה</h3><p>בחר נקודת פתיחה לפרויקט הבא שלך.</p></div></section>
         <div className="quick-grid"><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-character"><span>✧</span></div><b>דמות תלת־ממדית</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-product"><span>◈</span></div><b>עיצוב מוצר</b><small>תבנית מוכנה</small></button><button onClick={()=>setNotice('גלריית התבניות תתווסף בהמשך.')}><div className="quick-visual visual-world"><span>✺</span></div><b>עולם פנטזיה</b><small>תבנית מוכנה</small></button></div>
-      </div> : page==='מידול ועריכה' ? <div className="studio-page">
+      </div> : page==='מרכז היצירה' ? <CreationCenter onNotice={setNotice}/> : page==='מידול ועריכה' ? <div className="studio-page">
         <div className="studio-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WORKSPACE</div><h1>מידול <span>ועריכה</span></h1><p>סביבת עבודה תלת־ממדית לשליטה בכל פרט.</p></div><div className="mode-select"><span>סביבת עבודה</span><select value={mode} onChange={e=>setMode(e.target.value)}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></div></div>
         <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools">
                 <button title="בחירה" aria-label="בחירה" className={tool==='select'?'tool-active':''} onClick={()=>setTool('select')}><MousePointer2 size={16}/></button>
