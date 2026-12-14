@@ -38,12 +38,26 @@ function explainError(error) {
   return new Error('שרת המידול החזיר שגיאה: ' + message.slice(0, 260));
 }
 
+async function inspectSpaceConfig() {
+  const response = await fetch(`${SPACE_URL}/config`, { cache: 'no-store' });
+  const contentType = response.headers.get('content-type') || 'unknown';
+  const body = await response.text();
+
+  if (!response.ok || !contentType.toLowerCase().includes('json') || body.trimStart().startsWith('<')) {
+    const title = body.match(/<title[^>]*>(.*?)<\\/title>/i)?.[1]?.trim();
+    const preview = (title ? `כותרת הדף: ${title}. ` : '') + body.replace(/\\s+/g, ' ').slice(0, 140);
+    throw new Error(`בדיקת כתובת השרת נכשלה: HTTP ${response.status}; סוג תוכן: ${contentType}; ${preview}`);
+  }
+}
+
 async function getClient() {
   if (!clientPromise) {
-    clientPromise = Client.connect(SPACE_URL).catch((error) => {
-      resetClient();
-      throw error;
-    });
+    clientPromise = inspectSpaceConfig()
+      .then(() => Client.connect(SPACE_URL))
+      .catch((error) => {
+        resetClient();
+        throw error;
+      });
   }
   return clientPromise;
 }
