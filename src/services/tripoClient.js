@@ -1,33 +1,61 @@
 import { Client, handle_file } from '@gradio/client';
 
-// This exact Space/API combination passed a live test using @gradio/client 2.8.0.
+// Stable Fast 3D is hosted as a public community Space.
+// Its runtime may restart or return a transient HTML/error page instead of API JSON.
 const SPACE_URL = 'https://upsampler-stable-fast-3d.hf.space';
 const API_NAME = '/image_to_glb';
 
 let clientPromise;
 
-function explainConnectionError(error) {
-  const message = String(error?.message || error || '');
+function getErrorText(error) {
+  return String(error?.message || error || 'Unknown server error');
+}
 
-  if (/not valid JSON|Unexpected end of JSON|Unexpected token|404|Not Found|Failed to fetch|NetworkError/i.test(message)) {
-    return new Error('ממשק מנוע המידול אינו זמין כרגע או לא החזיר תשובת API תקינה. זו תקלה בחיבור לשרת, ולא בתמונה שבחרת.');
+function isQuotaError(message) {
+  return /GPU|quota|busy|queue|rate.?limit|too many|exceeded.*limit/i.test(message);
+}
+
+function isConnectionError(message) {
+  return /not valid JSON|Unexpected end of JSON|Unexpected token|404|Not Found|Failed to fetch|NetworkError|502|503|504|500|server error|html/i.test(message);
+}
+
+function resetClient() {
+  clientPromise = null;
+}
+
+function explainError(error) {
+  const message = getErrorText(error);
+
+  if (isQuotaError(message)) {
+    return new Error('שרת המידול פעיל, אבל כרגע אין לו משאבי GPU פנויים או שמכסת ההרצות הסתיימה. נסה שוב מאוחר יותר.');
   }
 
-  if (/GPU|quota|busy|queue|rate limit|too many/i.test(message)) {
-    return new Error('מנוע המידול עמוס כרגע או שמכסת ההרצות הזמינה הסתיימה. אפשר לנסות שוב מאוחר יותר.');
+  if (isConnectionError(message)) {
+    return new Error('שרת Stable Fast 3D לא החזיר תשובת API תקינה. ייתכן שהוא הופעל מחדש או שהרשת/הסינון חסמו את החיבור. זו אינה בהכרח בעיה בתמונה.');
   }
 
-  return new Error('לא הצלחנו ליצור את המודל: ' + message.slice(0, 260));
+  return new Error('שרת המידול החזיר שגיאה: ' + message.slice(0, 260));
 }
 
 async function getClient() {
   if (!clientPromise) {
     clientPromise = Client.connect(SPACE_URL).catch((error) => {
-      clientPromise = null;
-      throw explainConnectionError(error);
+      resetClient();
+      throw error;
     });
   }
   return clientPromise;
+}
+
+async function callModelApi(imageFile) {
+  const client = await getClient();
+  return client.predict(API_NAME, [
+    handle_file(imageFile),
+    0.85,
+    'None',
+    -1,
+    1024
+  ]);
 }
 
 /**
@@ -43,33 +71,35 @@ export async function createImageModel(imageFile) {
     throw new Error('אפשר ליצור מודל מקובץ תמונה בלבד.');
   }
 
+  let result;
   try {
-    const client = await getClient();
-    const result = await client.predict(API_NAME, [
-      handle_file(imageFile),
-      0.85,
-      'None',
-      -1,
-      1024
-    ]);
+    result = await callModelApi(imageFile);
+  } catch (firstError) {
+    const firstMessage = getErrorText(firstError);
 
-    const output = result?.data?.[0];
-    const url = typeof output === 'string' ? output : output?.url || output?.path;
-
-    if (!url) {
-      throw new Error('מנוע המידול לא החזיר קובץ GLB.');
+    // A stale Gradio client can survive a Space restart. Discard it and reconnect once.
+    if (!isConnectionError(firstMessage) || isQuotaError(firstMessage)) {
+      throw explainError(firstError);
     }
 
-    return {
-      url,
-      name: output?.orig_name || 'dimora-model.glb'
-    };
-  } catch (error) {
-    if (error?.message?.startsWith('ממשק מנוע') ||
-        error?.message?.startsWith('מנוע המידול עמוס') ||
-        error?.message?.startsWith('לא הצלחנו ליצור')) {
-      throw error;
+    resetClient();
+    try {
+      result = await callModelApi(imageFile);
+    } catch (retryError) {
+      resetClient();
+      throw explainError(retryError);
     }
-    throw explainConnectionError(error);
   }
+
+  const output = result?.data?.[0];
+  const url = typeof output === 'string' ? output : output?.url || output?.path;
+
+  if (!url) {
+    throw new Error('שרת Stable Fast 3D הגיב, אבל לא החזיר קובץ GLB תקין.');
+  }
+
+  return {
+    url,
+    name: output?.orig_name || 'dimora-model.glb'
+  };
 }
