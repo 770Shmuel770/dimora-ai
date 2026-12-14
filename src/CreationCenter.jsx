@@ -63,7 +63,7 @@ export default function CreationCenter({ onNotice }) {
     <section className="creation-heading">
       <div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA AI CREATION</div>
         <h1>מרכז <span>היצירה</span></h1>
-        <p>ניסוי ראשון: יצירת מודל תלת־ממדי מתמונה באמצעות מנוע AI חיצוני.</p>
+        <p>מנוע TripoSR זמין לניסוי: מעלים תמונה ומקבלים קובץ מודל תלת־ממדי GLB.</p>
       </div>
       <div className="creation-plan"><Sparkles size={16}/><span>ניסוי מנוע · תמונה ל־3D</span></div>
     </section>
@@ -87,7 +87,7 @@ export default function CreationCenter({ onNotice }) {
         <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין.</p>
       </section>
       <aside className="creation-side">
-        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> חיבור למנוע חיצוני</span><span>TEST</span></div><div className="creation-preview-art"><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></div><h3>המודל הראשון של DIMORA</h3><p>לאחר יצירה מוצלחת יופיע כאן קישור לקובץ GLB. בשלב הבא נוסיף תצוגת תלת־ממד בתוך האתר.</p></div>
+        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> TripoSR · זמין לניסיון</span><span>TEST</span></div><div className="creation-preview-art"><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></div><h3>המודל הראשון של DIMORA</h3><p>החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יופיע כאן קובץ GLB.</p></div>
         <div className="creation-info-card"><div><Box size={17}/><b>מה בודקים בניסוי?</b></div><ol><li>העלאת תמונה למנוע.</li><li>יצירת מודל תלת־ממדי אמיתי.</li><li>קבלת קובץ GLB להורדה.</li><li>בהמשך: תצוגה ועריכה באתר.</li></ol></div>
       </aside>
     </div>
