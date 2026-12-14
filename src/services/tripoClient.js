@@ -1,18 +1,23 @@
 import { Client, handle_file } from '@gradio/client';
 
-// Use the active Image-to-3D Studio Space instead of the blank TripoSR Space.
-const SPACE_URL = 'https://mrboost-image-to-3d-studio.hf.space';
-const API_NAME = '/generate_3d_glb';
-const ENGINE = 'Hunyuan3D-2 / TRELLIS (Full 360° Mesh · ZeroGPU Cluster)';
+// This exact Space/API combination passed a live test using @gradio/client 2.8.0.
+const SPACE_URL = 'https://upsampler-stable-fast-3d.hf.space';
+const API_NAME = '/image_to_glb';
 
 let clientPromise;
 
 function explainConnectionError(error) {
   const message = String(error?.message || error || '');
-  if (/Unexpected token\s*'?</i.test(message) || /not valid JSON|Unexpected end of JSON/i.test(message)) {
-    return new Error('החיבור לשרת המידול נכשל: התקבלה תשובת HTML במקום נתוני API. השרת מסומן כפעיל, אך ממשק Gradio אינו מחזיר כרגע את נתוני החיבור הדרושים. זו תקלה בצד השרת או בממשק שלו, ולא בתמונה שבחרת.');
+
+  if (/not valid JSON|Unexpected end of JSON|Unexpected token|404|Not Found|Failed to fetch|NetworkError/i.test(message)) {
+    return new Error('ממשק מנוע המידול אינו זמין כרגע או לא החזיר תשובת API תקינה. זו תקלה בחיבור לשרת, ולא בתמונה שבחרת.');
   }
-  return new Error('לא הצלחנו להתחבר למנוע המידול: ' + message.slice(0, 300));
+
+  if (/GPU|quota|busy|queue|rate limit|too many/i.test(message)) {
+    return new Error('מנוע המידול עמוס כרגע או שמכסת ההרצות הזמינה הסתיימה. אפשר לנסות שוב מאוחר יותר.');
+  }
+
+  return new Error('לא הצלחנו ליצור את המודל: ' + message.slice(0, 260));
 }
 
 async function getClient() {
@@ -26,32 +31,33 @@ async function getClient() {
 }
 
 /**
- * Sends the image to a public community Space. Do not upload private images.
- * The full 360-degree engine is selected; a fallback depth-relief result is rejected.
+ * Sends the image to the public Stable Fast 3D Space.
+ * Do not upload private or sensitive images to this community-hosted service.
  */
 export async function createImageModel(imageFile) {
   if (!(imageFile instanceof File)) {
     throw new Error('צריך לבחור קובץ תמונה לפני יצירת המודל.');
   }
 
+  if (!imageFile.type?.startsWith('image/')) {
+    throw new Error('אפשר ליצור מודל מקובץ תמונה בלבד.');
+  }
+
   try {
     const client = await getClient();
     const result = await client.predict(API_NAME, [
       handle_file(imageFile),
-      ENGINE,
-      0.35,
-      192
+      0.85,
+      'None',
+      -1,
+      1024
     ]);
 
     const output = result?.data?.[0];
-    const details = String(result?.data?.[1] || '');
-    if (/Depth-Anything|Relief Mesh/i.test(details)) {
-      throw new Error('השרת הצליח ליצור רק תבליט תלת־ממדי, ולא מודל מלא מכל הצדדים. לכן לא הצגנו אותו כתוצאה תקינה.');
-    }
-
     const url = typeof output === 'string' ? output : output?.url || output?.path;
+
     if (!url) {
-      throw new Error('המנוע לא החזיר קובץ GLB.');
+      throw new Error('מנוע המידול לא החזיר קובץ GLB.');
     }
 
     return {
@@ -59,8 +65,11 @@ export async function createImageModel(imageFile) {
       name: output?.orig_name || 'dimora-model.glb'
     };
   } catch (error) {
-    if (/תבליט תלת־ממדי/.test(error?.message || '')) throw error;
-    if (error?.message?.startsWith('לא הצלחנו להתחבר') || error?.message?.startsWith('שרת המידול')) throw error;
+    if (error?.message?.startsWith('ממשק מנוע') ||
+        error?.message?.startsWith('מנוע המידול עמוס') ||
+        error?.message?.startsWith('לא הצלחנו ליצור')) {
+      throw error;
+    }
     throw explainConnectionError(error);
   }
 }
