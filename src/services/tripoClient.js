@@ -9,8 +9,8 @@ let clientPromise;
 
 function explainConnectionError(error) {
   const message = String(error?.message || error || '');
-  if (/Unexpected token\\s*'?</i.test(message) || /not valid JSON|Unexpected end of JSON/i.test(message)) {
-    return new Error('שרת המידול לא החזיר תשובת API תקינה. בדקנו שהשרת פעיל, אבל ייתכן שממשק Gradio שלו אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.');
+  if (/Unexpected token\s*'?</i.test(message) || /not valid JSON|Unexpected end of JSON/i.test(message)) {
+    return new Error('החיבור לשרת המידול נכשל: התקבלה תשובת HTML במקום נתוני API. השרת מסומן כפעיל, אך ממשק Gradio אינו מחזיר כרגע את נתוני החיבור הדרושים. זו תקלה בצד השרת או בממשק שלו, ולא בתמונה שבחרת.');
   }
   return new Error('לא הצלחנו להתחבר למנוע המידול: ' + message.slice(0, 300));
 }
