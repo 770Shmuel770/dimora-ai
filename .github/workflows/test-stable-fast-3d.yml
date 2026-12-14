@@ -34,7 +34,7 @@ jobs:
           const result = await client.predict("/image_to_glb", [
             handle_file(imageFile),
             0.85,
-            "none",
+            "None",
             -1,
             1024
           ]);
