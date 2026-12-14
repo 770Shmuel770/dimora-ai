@@ -63,7 +63,7 @@ export default function CreationCenter({ onNotice }) {
     <section className="creation-heading">
       <div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA AI CREATION</div>
         <h1>מרכז <span>היצירה</span></h1>
-        <p>ניסוי חיבור למנוע Image-to-3D: בשלב זה בודקים יצירה מתמונה והחזרת קובץ GLB.</p>
+        <p>יצירה מתמונה באמצעות Stable Fast 3D והחזרת מודל תלת־ממדי בפורמט GLB.</p>
       </div>
       <div className="creation-plan"><Sparkles size={16}/><span>ניסוי מנוע · תמונה ל־3D</span></div>
     </section>
@@ -80,14 +80,14 @@ export default function CreationCenter({ onNotice }) {
           {image ? <><img src={image} alt="תצוגה מקדימה של תמונת המקור"/><span className="creation-file-name">{fileName}</span></> : <><span className="upload-icon"><Upload size={22}/></span><b>לחץ לבחירת תמונה</b><small>PNG, JPG או WEBP · עד 10MB</small></>}
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage}/>
         </label>{image && <button className="remove-image" onClick={()=>{URL.revokeObjectURL(image);setImage(null);setImageFile(null);setFileName('');setModelFile(null);setGenerationMessage('');}}><X size={14}/> הסר תמונה</button>}</div>}
-        <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>Image-to-3D Studio · חיצוני</b></div></div>
+        <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>Stable Fast 3D · חיצוני</b></div></div>
         <button className="creation-submit" onClick={start} disabled={isGenerating || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.url} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
-        <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין.</p>
+        <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
       </section>
       <aside className="creation-side">
-        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Image-to-3D Studio · בדיקת חיבור</span><span>TEST</span></div><div className="creation-preview-art"><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></div><h3>המודל הראשון של DIMORA</h3><p>החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יופיע כאן קובץ GLB.</p></div>
+        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Stable Fast 3D · בדיקת API</span><span>TEST</span></div><div className="creation-preview-art"><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></div><h3>המודל הראשון של DIMORA</h3><p>החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יופיע כאן קובץ GLB.</p></div>
         <div className="creation-info-card"><div><Box size={17}/><b>מה בודקים בניסוי?</b></div><ol><li>העלאת תמונה למנוע.</li><li>יצירת מודל תלת־ממדי אמיתי.</li><li>קבלת קובץ GLB להורדה.</li><li>בהמשך: תצוגה ועריכה באתר.</li></ol></div>
       </aside>
     </div>
