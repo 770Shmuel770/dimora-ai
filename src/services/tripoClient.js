@@ -44,8 +44,7 @@ async function inspectSpaceConfig() {
   const body = await response.text();
 
   if (!response.ok || !contentType.toLowerCase().includes('json') || body.trimStart().startsWith('<')) {
-    const title = body.match(/<title[^>]*>(.*?)<\\/title>/i)?.[1]?.trim();
-    const preview = (title ? `כותרת הדף: ${title}. ` : '') + body.replace(/\\s+/g, ' ').slice(0, 140);
+    const preview = body.slice(0, 180).replaceAll('\n', ' ').replaceAll('\r', ' ');
     throw new Error(`בדיקת כתובת השרת נכשלה: HTTP ${response.status}; סוג תוכן: ${contentType}; ${preview}`);
   }
 }
