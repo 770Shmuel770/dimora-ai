@@ -37,6 +37,10 @@ export default function CreationCenter({ onNotice }) {
   };
 
   const start = async () => {
+    if (mode === 'text') {
+      onNotice('בשלב הניסוי הנוכחי אפשר ליצור מודל מתמונה בלבד.');
+      return;
+    }
     if (!imageFile) {
       onNotice('לניסוי הראשון צריך להעלות תמונה. מנוע הניסוי עדיין לא יוצר מודלים מתיאור טקסט בלבד.');
       return;
@@ -77,7 +81,7 @@ export default function CreationCenter({ onNotice }) {
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage}/>
         </label>{image && <button className="remove-image" onClick={()=>{URL.revokeObjectURL(image);setImage(null);setImageFile(null);setFileName('');setModelFile(null);setGenerationMessage('');}}><X size={14}/> הסר תמונה</button>}</div>}
         <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>TripoSR · חיצוני</b></div></div>
-        <button className="creation-submit" onClick={start} disabled={isGenerating || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
+        <button className="creation-submit" onClick={start} disabled={isGenerating || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.url} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
         <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין.</p>
