@@ -95,7 +95,7 @@ function App() {
   };
   const activeMaterial = materials.find(m => m.id === material);
   const go = p => { setPage(p); setMobileOpen(false); };
-  const create = () => setNotice('מנוע יצירת מודלים מטקסט ותמונות עדיין לא מחובר. כרגע אפשר לשלוח צורות בסיסיות ל־Blender דרך החיבור המקומי.');
+  const create = () => { go('מרכז היצירה'); setNotice('מנוע TripoSR זמין לניסוי מתמונה. יצירה מתיאור טקסט תתווסף לאחר חיבור מנוע מתאים.'); };
   const checkBlenderBridge = async () => {
     setBridgeBusy(true);
     setBridgeStatus('בודק חיבור...');
@@ -161,7 +161,7 @@ function App() {
         <section className="hero-panel">
           <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
           <div className="hero-copy"><div className="pill"><Sparkles size={13}/> AI CREATION STUDIO</div><h2>תן לרעיון שלך<br/><span>לקבל צורה.</span></h2><p>תאר מה תרצה ליצור, העלה תמונה או שלב בין השניים. DIMORA תעזור לך להפוך את החזון למודל תלת־ממדי.</p>
-            <div className="prompt-box"><div className="prompt-modes"><button className="mode-active"><Type size={14}/> תיאור</button><button onClick={()=>setNotice('העלאת תמונות תופעל לאחר הוספת מערכת אחסון.') }><ImagePlus size={14}/> תמונה</button><button onClick={()=>setNotice('העלאת קבצים תופעל לאחר הוספת מערכת אחסון.') }><Upload size={14}/> קובץ</button></div><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="תאר את המודל שאתה מדמיין... למשל: חללית עתידנית עם משטחי מתכת ותאורה כחולה"/><div className="prompt-bottom"><span><Sparkles size={13}/> AI ילווה אותך בתהליך</span><button onClick={create} disabled={!prompt.trim()}><WandSparkles size={16}/> התחל ליצור</button></div></div>
+            <div className="prompt-box"><div className="prompt-modes"><button className="mode-active"><Type size={14}/> תיאור</button><button onClick={()=>go('מרכז היצירה')}><ImagePlus size={14}/> תמונה</button><button onClick={()=>go('מרכז היצירה')}><Upload size={14}/> קובץ</button></div><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="תאר את המודל שאתה מדמיין... למשל: חללית עתידנית עם משטחי מתכת ותאורה כחולה"/><div className="prompt-bottom"><span><Sparkles size={13}/> AI ילווה אותך בתהליך</span><button onClick={create}><WandSparkles size={16}/> התחל ליצור</button></div></div>
           </div>
           <div className="hero-art"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="hero-object"><div className="hero-object-core"/></div><div className="float-tag tag-top"><span className="tag-pulse"/> יצירה חכמה</div><div className="float-tag tag-bottom"><Layers3 size={14}/> מודל תלת־ממדי</div><div className="art-caption">IMAGINE · CREATE · EXPLORE</div></div>
         </section>
