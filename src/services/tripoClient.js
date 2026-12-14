@@ -31,7 +31,7 @@ function explainError(error) {
   }
 
   if (isConnectionError(message)) {
-    const detail = message.replace(/\\s+/g, ' ').slice(0, 180);
+    const detail = message.replace(/\s+/g, ' ').slice(0, 180);
     return new Error('החיבור לשרת Stable Fast 3D נכשל גם לאחר ניסיון התחברות מחדש. ייתכן שהרשת או הסינון חוסמים את כתובת המנוע, או שהשרת החזיר שגיאת API. פרטי התקלה: ' + detail);
   }
 
