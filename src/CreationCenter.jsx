@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ImagePlus, Type, Upload, WandSparkles, Sparkles, X, ShieldCheck, Box, ArrowUpLeft, Download, LoaderCircle } from 'lucide-react';
 import { createImageModel } from './services/tripoClient';
+import ModelViewer from './ModelViewer.jsx';
 
 export default function CreationCenter({ onNotice, onModelCreated }) {
   const [mode, setMode] = useState('image');
@@ -87,7 +88,7 @@ export default function CreationCenter({ onNotice, onModelCreated }) {
         <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
       </section>
       <aside className="creation-side">
-        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Stable Fast 3D · בדיקת API</span><span>TEST</span></div><div className="creation-preview-art"><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></div><h3>המודל הראשון של DIMORA</h3><p>החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יופיע כאן קובץ GLB.</p></div>
+        <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Stable Fast 3D · בדיקת API</span><span>TEST</span></div><div className={`creation-preview-art ${modelFile ? 'has-model' : ''}`}>{modelFile ? <ModelViewer src={modelFile.url}/> : <><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></>}</div><h3>{modelFile ? 'המודל שלך מוכן לתצוגה' : 'המודל הראשון של DIMORA'}</h3><p>{modelFile ? 'אפשר לסובב את המודל ולשנות את זווית הצפייה. קובץ GLB זמין להורדה.' : 'החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יוצג כאן המודל התלת־ממדי.'}</p></div>
         <div className="creation-info-card"><div><Box size={17}/><b>מה בודקים בניסוי?</b></div><ol><li>העלאת תמונה למנוע.</li><li>יצירת מודל תלת־ממדי אמיתי.</li><li>קבלת קובץ GLB להורדה.</li><li>בהמשך: תצוגה ועריכה באתר.</li></ol></div>
       </aside>
     </div>
