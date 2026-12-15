@@ -167,3 +167,14 @@
 /* Keyboard accessibility */
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7de3e8;outline-offset:3px}
 button:disabled{cursor:not-allowed}
+
+
+/* Reliable sidebar toggle on desktop and mobile */
+.mobile-menu{display:grid}
+.sidebar.desktop-hidden{transform:translateX(105%)}
+.app-shell.desktop-menu-closed .main-area{width:100%;margin-right:0}
+@media(max-width:800px){
+  .sidebar.desktop-hidden{transform:translateX(105%)}
+  .sidebar.open{transform:translateX(0)}
+  .app-shell.desktop-menu-closed .main-area{width:100%;margin-right:0}
+}
