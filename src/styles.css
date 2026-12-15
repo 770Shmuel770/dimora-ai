@@ -314,3 +314,14 @@ button:disabled{cursor:not-allowed}
 .auth-entry-actions{flex-direction:column;align-items:stretch;gap:7px;padding:7px;min-width:116px}
 .auth-entry-login,.auth-entry-signup{width:100%;justify-content:center;min-height:36px;box-sizing:border-box}
 @media(max-width:560px){.auth-entry-actions{min-width:104px;gap:5px}.auth-entry-login,.auth-entry-signup{min-height:32px}}
+
+
+/* Keep search, notifications, avatar and account buttons on one horizontal row */
+.topbar-actions{flex-wrap:nowrap!important;white-space:nowrap;gap:12px}
+.topbar-actions .search-box{width:min(320px,28vw);min-width:210px;flex:0 1 320px}
+.topbar-actions>.notification-wrap,.topbar-actions>.top-avatar{flex:0 0 auto}
+.topbar-actions>.auth-entry{flex:0 0 auto}
+@media(max-width:800px){
+  .topbar-actions{flex-wrap:nowrap!important}
+  .topbar-actions .search-box{width:36px;min-width:36px;flex:0 0 36px}
+}
