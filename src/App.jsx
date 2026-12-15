@@ -84,6 +84,9 @@ function App() {
     if (bridgeToken) checkBlenderBridge();
   }, []);
   useEffect(() => {
+    document.title = page === 'בית' ? 'DIMORA AI — Create beyond imagination' : `${page} | DIMORA AI`;
+  }, [page]);
+  useEffect(() => {
     const handleShortcut = event => {
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
         event.preventDefault();
