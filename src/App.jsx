@@ -111,7 +111,7 @@ function App() {
     }
   };
   const activeMaterial = materials.find(m => m.id === material);
-  const searchItems = [...nav.flatMap(group => group.items.map(([name, Icon]) => ({name, Icon}))), {name:'בית', Icon:Home}, {name:'הגדרות', Icon:Settings}].filter(item => item.name.includes(searchQuery.trim()));
+  const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
   const create = () => { go('מרכז היצירה'); setNotice('כרגע אפשר ליצור מודל מתמונה באמצעות Stable Fast 3D. יצירה מטקסט תתווסף בהמשך.'); };
   const checkBlenderBridge = async () => {
