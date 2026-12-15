@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from './lib/supabase.js';
 import { LockKeyhole, Mail, UserRound, LogOut, X, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 
 export default function AuthGate({ children }) {
+  const [portalTarget, setPortalTarget] = useState(null);
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [open, setOpen] = useState(false);
@@ -13,6 +15,10 @@ export default function AuthGate({ children }) {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setPortalTarget(document.querySelector('.topbar-actions'));
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -67,7 +73,7 @@ export default function AuthGate({ children }) {
 
   return <>
     {children}
-    <div className="auth-entry" dir="rtl">
+    {portalTarget && createPortal(<div className="auth-entry" dir="rtl">
       {session ? <>
         <div className="auth-user-chip">
           <span className="auth-user-avatar">{(profile?.display_name || session.user.email || 'מ').charAt(0).toUpperCase()}</span>
@@ -80,7 +86,7 @@ export default function AuthGate({ children }) {
         <button className="auth-entry-signup" onClick={()=>{setIsSignup(true);setOpen(true);setError('');setMessage('');}}><UserPlus size={15}/> הרשמה</button>
       </div>}
       {message && <div className="auth-entry-message" role="status">{message}<button onClick={()=>setMessage('')} aria-label="סגירה">×</button></div>}
-    </div>
+    </div>, portalTarget)}
     {open && <div className="auth-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
       <section className="auth-card auth-modal-card" dir="rtl" role="dialog" aria-modal="true" aria-label={isSignup?'הרשמה':'התחברות'}>
         <button className="auth-modal-close" onClick={()=>setOpen(false)} aria-label="סגירה"><X size={18}/></button>
