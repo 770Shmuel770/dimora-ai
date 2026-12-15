@@ -49,6 +49,15 @@ function App() {
   });
   const [bridgeBusy, setBridgeBusy] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(true);
+  const toggleMenu = () => {
+    if (window.matchMedia('(max-width: 800px)').matches) setMobileOpen(open => !open);
+    else setDesktopMenuOpen(open => !open);
+  };
+  const closeMenu = () => {
+    if (window.matchMedia('(max-width: 800px)').matches) setMobileOpen(false);
+    else setDesktopMenuOpen(false);
+  };
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifications, setNotifications] = useState([]);
@@ -158,9 +167,9 @@ function App() {
       setBridgeBusy(false);
     }
   };
-  return <div className="app-shell">
-    <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
-      <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)} aria-label="סגירת תפריט"><X size={18}/></button></div>
+  return <div className={`app-shell ${desktopMenuOpen ? "" : "desktop-menu-closed"}`}>
+    <aside className={`sidebar ${mobileOpen ? 'open' : ''} ${desktopMenuOpen ? '' : 'desktop-hidden'}`}>
+      <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={closeMenu} aria-label="סגירת תפריט"><X size={18}/></button></div>
       <button className="workspace-switch" onClick={()=>setNotice('ניהול סביבות עבודה יתווסף בהמשך.')}><div className="workspace-avatar">D</div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
       <div className="nav-scroll">
         {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`} aria-current={page===name ? 'page' : undefined}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
@@ -171,10 +180,10 @@ function App() {
         <div className="profile-row"><div className="profile-avatar">י</div><div><b>היוצר שלי</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
-    {mobileOpen && <div className="scrim" onClick={()=>setMobileOpen(false)}/>}
+    {mobileOpen && <div className="scrim" onClick={closeMenu}/>}
     <main className="main-area">
       <header className="topbar">
-        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)} aria-label="פתיחת תפריט" aria-expanded={mobileOpen}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
+        <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={toggleMenu} aria-label={mobileOpen || desktopMenuOpen ? "סגירת תפריט" : "פתיחת תפריט"} aria-expanded={window.matchMedia("(max-width: 800px)").matches ? mobileOpen : desktopMenuOpen}>{mobileOpen || desktopMenuOpen ? <X size={19}/> : <Menu size={19}/>}</button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
         <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><div className="notification-wrap"><button className="icon-btn notification" onClick={()=>{setNotificationOpen(open=>!open);setNotifications(items=>items.map(item=>({...item,read:true})));}} aria-label="התראות" aria-expanded={notificationOpen}><Bell size={18}/>{unreadNotifications>0&&<i/>}</button>{notificationOpen&&<div className="notification-panel"><div className="notification-panel-head"><b>התראות</b><span>{notifications.length} הודעות</span></div>{notifications.length===0?<p className="notification-empty">עדיין אין התראות. כשתסתיים יצירת מודל, תופיע כאן הודעה חדשה.</p>:notifications.map(item=><div className="notification-item" key={item.id}><span className="notification-item-icon"><Box size={16}/></span><div><b>{item.title}</b><p>{item.message}</p><small>{item.time}</small></div></div>)}</div>}</div><div className="top-avatar">י</div></div>
       </header>
       {page==='בית' ? <div className="page-content">
