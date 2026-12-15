@@ -4,7 +4,8 @@ import {
   Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
   ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
   Rotate3D, Move3D, Scaling, MousePointer2, Eye, MoreHorizontal, Play, Clock3,
-  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine, Save, UserRound, BellRing
+  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine, Save, UserRound, BellRing,
+  ShieldCheck, Activity, UsersRound, Database, Megaphone, Settings2, FileText
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
@@ -190,6 +191,7 @@ function App() {
       </div>
       <div className="side-bottom">
         <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>setNotice('מסלולי המנוי יתווספו בשלב מאוחר יותר.')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
+        <button className={`nav-item ${page==='ניהול'?'active':''}`} onClick={()=>go('ניהול')}><ShieldCheck size={17}/><span>מערכת ניהול</span><i className="admin-nav-tag">ADMIN</i></button>
         <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
@@ -241,6 +243,25 @@ function App() {
               <small className="bridge-security"><LockKeyhole size={11}/> המפתח נשמר במחשב זה למשך 7 ימים.</small>
             </section><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
+      </div> : page==='ניהול' ? <div className="admin-page">
+        <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ADMIN CONTROL CENTER</div><h1>מערכת <span>ניהול</span></h1><p>מרכז בקרה לניהול DIMORA AI, השירותים והפעילות באתר.</p></div><div className="admin-secure-note"><ShieldCheck size={17}/><span><b>מצב תצוגה ראשוני</b><small>ניהול מאובטח לפי חשבון מנהל יתחבר בהמשך.</small></span></div></div>
+        <div className="admin-warning"><LockKeyhole size={17}/><span><b>חשוב לדעת:</b> כרגע אין באתר מערכת משתמשים והרשאות אמיתית. מסך הניהול הוא ממשק ראשוני בלבד, והוא עדיין אינו מוגן מפני כניסה של משתמשים אחרים.</span></div>
+        <div className="admin-stats">
+          <article className="admin-stat"><span className="admin-stat-icon users"><UsersRound size={19}/></span><small>משתמשים רשומים</small><b>טרם מחובר</b><em>נדרש מסד נתונים וכניסה לחשבון</em></article>
+          <article className="admin-stat"><span className="admin-stat-icon projects"><FolderKanban size={19}/></span><small>פרויקטים</small><b>טרם מחובר</b><em>שמירת פרויקטים תתווסף בהמשך</em></article>
+          <article className="admin-stat"><span className="admin-stat-icon engine"><Activity size={19}/></span><small>מנוע יצירת מודלים</small><b>Stable Fast 3D</b><em>תלוי בזמינות השרת ובסינון הרשת</em></article>
+          <article className="admin-stat"><span className="admin-stat-icon storage"><Database size={19}/></span><small>אחסון ונתונים</small><b>לא מחובר</b><em>חיבור שרת ומסד נתונים בהמשך</em></article>
+        </div>
+        <div className="admin-section-title"><div><h2>כלי ניהול</h2><p>קיצורי דרך לאזורי הבקרה המרכזיים.</p></div><span className="admin-preview-chip">גרסה ראשונית</span></div>
+        <div className="admin-tools-grid">
+          <button className="admin-tool-card" onClick={()=>setNotice('ניהול משתמשים יופעל לאחר הוספת הרשמה, התחברות והרשאות מנהל מאובטחות.')}><span className="admin-tool-icon"><UsersRound size={20}/></span><b>ניהול משתמשים</b><small>חשבונות, תפקידים והרשאות</small><em>בפיתוח</em></button>
+          <button className="admin-tool-card" onClick={()=>setNotice('ניהול פרויקטים יופעל לאחר חיבור מסד נתונים לשמירת פרויקטים.')}><span className="admin-tool-icon purple"><FolderKanban size={20}/></span><b>ניהול פרויקטים</b><small>צפייה בפרויקטים וטיפול בהם</small><em>בפיתוח</em></button>
+          <button className="admin-tool-card" onClick={()=>go('מרכז היצירה')}><span className="admin-tool-icon cyan"><Activity size={20}/></span><b>מנוע המידול</b><small>מעבר למרכז היצירה ובדיקת המנוע</small><em>פתיחת מרכז היצירה</em></button>
+          <button className="admin-tool-card" onClick={()=>setNotice('ניהול הודעות מערכת יתווסף עם חיבור שרת הניהול.')}><span className="admin-tool-icon amber"><Megaphone size={20}/></span><b>הודעות מערכת</b><small>הודעות ועדכונים לכל המשתמשים</small><em>בפיתוח</em></button>
+          <button className="admin-tool-card" onClick={()=>go('הגדרות')}><span className="admin-tool-icon"><Settings2 size={20}/></span><b>הגדרות האתר</b><small>העדפות הממשק הנוכחיות</small><em>פתיחת הגדרות</em></button>
+          <button className="admin-tool-card" onClick={()=>setNotice('יומן פעילות יופעל לאחר חיבור מערכת משתמשים ומסד נתונים.')}><span className="admin-tool-icon purple"><FileText size={20}/></span><b>יומן פעילות</b><small>מעקב אחר פעולות במערכת</small><em>בפיתוח</em></button>
+        </div>
+        <div className="admin-bottom-card"><div><b>השלב הבא למערכת ניהול מלאה</b><p>חיבור מערכת התחברות, תפקיד מנהל שנבדק בשרת, מסד נתונים ויומן פעולות.</p></div><span><ShieldCheck size={18}/> אבטחה לפני פרסום</span></div>
       </div> : page==='הגדרות' ? <div className="settings-page">
         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון מקומי · ללא התחברות</small></div></div></div>
         <div className="settings-grid">
@@ -259,7 +280,7 @@ function App() {
             <label className="settings-toggle"><span><b>התראות בתוך DIMORA</b><small>הצגת הודעות על פעולות ויצירת מודלים.</small></span><input type="checkbox" checked={notificationsEnabled} onChange={e=>{setNotificationsEnabled(e.target.checked);setSettingsSaved(false);}}/><i/></label>
           </section>
         </div>
-        <div className="settings-actions"><span className="settings-save-note">{settingsSaved ? 'ההגדרות נשמרו בדפדפן הזה.' : 'השינויים יישמרו לאחר לחיצה על שמירה.'}</span><div className="settings-action-buttons"><button className="settings-reset-btn" onClick={()=>{if(!window.confirm('לאפס את כל הגדרות המשתמש לברירת המחדל?'))return;setProfileName('היוצר שלי');setMode('מתחיל');setStartPage('בית');setNotificationsEnabled(true);try{localStorage.removeItem('dimora-profile-name');localStorage.removeItem('dimora-editor-mode');localStorage.removeItem('dimora-start-page');localStorage.removeItem('dimora-notifications-enabled');setSettingsSaved(true);}catch{setNotice('לא ניתן לאפס את ההגדרות בדפדפן.');}}}>איפוס הגדרות</button><button className="primary-btn" onClick={()=>{try{localStorage.setItem('dimora-profile-name',profileName.trim() || 'היוצר שלי');localStorage.setItem('dimora-notifications-enabled',String(notificationsEnabled));localStorage.setItem('dimora-editor-mode',mode);localStorage.setItem('dimora-start-page',startPage);setProfileName(profileName.trim() || 'היוצר שלי');setSettingsSaved(true);}catch{setNotice('לא ניתן לשמור את ההגדרות בדפדפן.');}}}><Save size={16}/> שמירת הגדרות</button></div></div>
+        <div className="settings-actions"><span className="settings-save-note">{settingsSaved ? 'ההגדרות נשמרו בדפדפן הזה.' : 'השינויים יישמרו לאחר לחיצה על שמירה.'}</span><div className="settings-action-buttons"><button className="settings-reset-btn" onClick={()=>{if(!window.confirm('לאפס את כל הגדרות המשתמש לברירת המחדל?'))return;setProfileName('היוצר שלי');setMode('מתחיל');setStartPage('בית');setNotificationsEnabled(true);try{localStorage.removeItem('dimora-profile-name');localStorage.removeItem('dimora-editor-mode');localStorage.removeItem('dimora-start-page');localStorage.removeItem('dimora-notifications-enabled');setSettingsSaved(true);}catch{setNotice('לא ניתן לאפס את ההגדרות בדפדפן.');}}}><Trash2 size={15}/> איפוס הגדרות</button><button className="primary-btn" onClick={()=>{try{localStorage.setItem('dimora-profile-name',profileName.trim() || 'היוצר שלי');localStorage.setItem('dimora-notifications-enabled',String(notificationsEnabled));localStorage.setItem('dimora-editor-mode',mode);localStorage.setItem('dimora-start-page',startPage);setProfileName(profileName.trim() || 'היוצר שלי');setSettingsSaved(true);}catch{setNotice('לא ניתן לשמור את ההגדרות בדפדפן.');}}}><Save size={16}/> שמירת הגדרות</button></div></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
     </main>
