@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ImagePlus, Type, Upload, WandSparkles, Sparkles, X, ShieldCheck, Box, ArrowUpLeft, Download, LoaderCircle } from 'lucide-react';
 import { createImageModel } from './services/tripoClient';
 
-export default function CreationCenter({ onNotice }) {
+export default function CreationCenter({ onNotice, onModelCreated }) {
   const [mode, setMode] = useState('image');
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState(null);
