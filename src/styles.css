@@ -225,3 +225,9 @@ button:disabled{cursor:not-allowed}
 .settings-save-note{font-size:10px;color:#8192b2}
 @media(max-width:800px){.settings-page{padding:27px 20px 40px}.settings-heading{align-items:flex-start;flex-direction:column}.settings-heading h1{font-size:30px}}
 @media(max-width:560px){.settings-page{padding:23px 15px 35px}.settings-grid{grid-template-columns:1fr}.settings-card-wide{grid-column:auto}.settings-actions{align-items:stretch;flex-direction:column-reverse}.settings-actions .primary-btn{justify-content:center}.settings-save-note{text-align:center}}
+
+.settings-action-buttons{display:flex;align-items:center;gap:10px}
+.settings-reset-btn{height:39px;padding:0 14px;border:1px solid #3a4a68;border-radius:9px;background:#111a2c;color:#aebddd;font:inherit;font-size:10px;cursor:pointer;transition:border-color .18s,background .18s,color .18s}
+.settings-reset-btn:hover{border-color:#7185ad;background:#1a2942;color:#edf3ff}
+.settings-reset-btn:focus-visible{outline:2px solid #7de3e8;outline-offset:3px}
+@media(max-width:560px){.settings-action-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}.settings-action-buttons>*{justify-content:center}.settings-actions{align-items:stretch;flex-direction:column-reverse}}
