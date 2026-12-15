@@ -51,6 +51,10 @@ function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [notifications, setNotifications] = useState([]);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const addNotification = (title, message) => setNotifications(items => [{id: Date.now(), title, message, time: new Date().toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}), read:false}, ...items]);
+  const unreadNotifications = notifications.filter(item => !item.read).length;
   const [tab, setTab] = useState('חומרים');
   const [tool, setTool] = useState('select');
   const [sceneObjects, setSceneObjects] = useState([{id:'starter',type:'torus',name:'מודל לדוגמה'}]);
@@ -168,7 +172,7 @@ function App() {
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
-        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><button className="icon-btn notification" onClick={()=>setNotice('אין התראות חדשות כרגע.')} aria-label="התראות"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
+        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><div className="notification-wrap"><button className="icon-btn notification" onClick={()=>{setNotificationOpen(open=>!open);setNotifications(items=>items.map(item=>({...item,read:true})));}} aria-label="התראות" aria-expanded={notificationOpen}><Bell size={18}/>{unreadNotifications>0&&<i/>}</button>{notificationOpen&&<div className="notification-panel"><div className="notification-panel-head"><b>התראות</b><span>{notifications.length} הודעות</span></div>{notifications.length===0?<p className="notification-empty">עדיין אין התראות. כשתסתיים יצירת מודל, תופיע כאן הודעה חדשה.</p>:notifications.map(item=><div className="notification-item" key={item.id}><span className="notification-item-icon"><Box size={16}/></span><div><b>{item.title}</b><p>{item.message}</p><small>{item.time}</small></div></div>)}</div>}</div><div className="top-avatar">י</div></div>
       </header>
       {page==='בית' ? <div className="page-content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>setNotice('עדיין אין פעילות להצגה. הפרויקטים שתיצור יופיעו כאן בהמשך.')}><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
