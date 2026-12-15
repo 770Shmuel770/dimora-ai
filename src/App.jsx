@@ -49,6 +49,8 @@ function App() {
   });
   const [bridgeBusy, setBridgeBusy] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [tab, setTab] = useState('חומרים');
   const [tool, setTool] = useState('select');
   const [sceneObjects, setSceneObjects] = useState([{id:'starter',type:'torus',name:'מודל לדוגמה'}]);
@@ -77,6 +79,17 @@ function App() {
   useEffect(() => {
     if (bridgeToken) checkBlenderBridge();
   }, []);
+  useEffect(() => {
+    const handleShortcut = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   const saveBridgeToken = value => {
     setBridgeToken(value);
@@ -94,8 +107,9 @@ function App() {
     }
   };
   const activeMaterial = materials.find(m => m.id === material);
+  const searchItems = [...nav.flatMap(group => group.items.map(([name, Icon]) => ({name, Icon}))), {name:'בית', Icon:Home}, {name:'הגדרות', Icon:Settings}].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
-  const create = () => { go('מרכז היצירה'); setNotice('מנוע TripoSR זמין לניסוי מתמונה. יצירה מתיאור טקסט תתווסף לאחר חיבור מנוע מתאים.'); };
+  const create = () => { go('מרכז היצירה'); setNotice('כרגע אפשר ליצור מודל מתמונה באמצעות Stable Fast 3D. יצירה מטקסט תתווסף בהמשך.'); };
   const checkBlenderBridge = async () => {
     setBridgeBusy(true);
     setBridgeStatus('בודק חיבור...');
@@ -140,7 +154,7 @@ function App() {
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
       <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
-      <button className="workspace-switch"><div className="workspace-avatar">D</div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
+      <button className="workspace-switch" onClick={()=>setNotice('ניהול סביבות עבודה יתווסף בהמשך.')}><div className="workspace-avatar">D</div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
       <div className="nav-scroll">
         {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
       </div>
@@ -154,10 +168,10 @@ function App() {
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
-        <div className="topbar-actions"><div className="search-box"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>⌘ K</kbd></div><button className="icon-btn notification"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
+        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl K</kbd></button><button className="icon-btn notification" onClick={()=>setNotice('אין התראות חדשות כרגע.')} aria-label="התראות"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
       </header>
       {page==='בית' ? <div className="page-content">
-        <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn"><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
+        <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>setNotice('עדיין אין פעילות להצגה. הפרויקטים שתיצור יופיעו כאן בהמשך.')}><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
         <section className="hero-panel">
           <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
           <div className="hero-copy"><div className="pill"><Sparkles size={13}/> AI CREATION STUDIO</div><h2>תן לרעיון שלך<br/><span>לקבל צורה.</span></h2><p>תאר מה תרצה ליצור, העלה תמונה או שלב בין השניים. DIMORA תעזור לך להפוך את החזון למודל תלת־ממדי.</p>
@@ -182,7 +196,7 @@ function App() {
                 <button title="הזזה" aria-label="הזזה" className={tool==='move'?'tool-active':''} onClick={()=>setTool('move')}><Move3D size={16}/></button>
                 <button title="סיבוב" aria-label="סיבוב" className={tool==='rotate'?'tool-active':''} onClick={()=>setTool('rotate')}><Rotate3D size={16}/></button>
                 <button title="קנה מידה" aria-label="קנה מידה" className={tool==='scale'?'tool-active':''} onClick={()=>setTool('scale')}><Scaling size={16}/></button>
-                <i/><button title="תצוגה"><Eye size={16}/></button><button title="אפשרויות נוספות"><MoreHorizontal size={17}/></button>
+                <i/><button title="תצוגה" onClick={()=>setNotice('מצב התצוגה הנוסף יתווסף בהמשך.')}><Eye size={16}/></button><button title="אפשרויות נוספות" onClick={()=>setNotice('אפשרויות נוספות יתווספו בהמשך.')}><MoreHorizontal size={17}/></button>
               </div></div><div className="viewport-stage"><ThreePreview material={material} tool={tool} objects={sceneObjects} selectedId={selectedObject}/><div className="viewport-hint">{tool==='select' ? 'גרור לסיבוב · גלול לשינוי מרחק' : 'גרור את ידיות הכלי לשינוי המודל'}</div><div className="axis-widget"><span>X</span><span>Y</span><span>Z</span></div></div><div className="viewport-footer"><span><span className="status-dot"/> תצוגה אינטראקטיבית</span><span>Perspective&nbsp; · &nbsp; 60 FPS יעד</span></div></div>
           <aside className="properties-panel"><div className="panel-tabs"><button className={tab==='אובייקטים'?'selected':''} onClick={()=>setTab('אובייקטים')}>אובייקטים</button><button className={tab==='חומרים'?'selected':''} onClick={()=>setTab('חומרים')}>חומרים</button></div>
             {tab==='חומרים'?<><div className="panel-intro"><b>ספריית חומרים</b><span>בחר מראה למודל שלך</span></div><div className="material-list">{materials.map(m=><button key={m.id} onClick={()=>setMaterial(m.id)} className={`material-item ${material===m.id?'chosen':''}`}><span className={`material-swatch ${m.id}`}><i/></span><span className="material-copy"><b>{m.name}</b><small>{m.sub}</small></span>{material===m.id?<Check size={16} className="chosen-check"/>:<span className="material-lock"><LockKeyhole size={13}/></span>}</button>)}</div><div className="material-note"><Sparkles size={15}/><span>החומרים מוצגים בתצוגה מקדימה. עריכה מלאה תתווסף בהמשך.</span></div></>:<><div className="panel-intro"><b>אובייקטים בסצנה</b><span>רכיבי המודל הנוכחי</span></div>{sceneObjects.map(obj=><button key={obj.id} className={`object-row ${selectedObject===obj.id?'object-selected':''}`} onClick={()=>setSelectedObject(obj.id)}><Box size={16}/><span>{obj.name}</span>{selectedObject===obj.id?<Check size={15}/>:<Eye size={15}/>}</button>)}<div className="object-actions"><button onClick={renameObject} disabled={!selectedObject}><PencilLine size={14}/> שינוי שם</button><button onClick={duplicateObject} disabled={!selectedObject}><Copy size={14}/> שכפול</button><button className="delete-action" onClick={deleteObject} disabled={!selectedObject}><Trash2 size={14}/> מחיקה</button></div><div className="add-object-group"><span>הוסף אובייקט</span><div><button onClick={()=>addObject('cube','קובייה')}>+ קובייה</button><button onClick={()=>addObject('sphere','כדור')}>+ כדור</button><button onClick={()=>addObject('cone','חרוט')}>+ חרוט</button></div></div></>}
@@ -200,6 +214,7 @@ function App() {
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
     </main>
+    {searchOpen && <div className="search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setSearchOpen(false);}}><div className="search-dialog" role="dialog" aria-modal="true" aria-label="חיפוש באתר"><div className="search-dialog-input"><Search size={18}/><input autoFocus value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder="חפש עמוד או כלי ב־DIMORA..."/><button onClick={()=>setSearchOpen(false)} aria-label="סגירה"><X size={17}/></button></div><div className="search-results">{searchItems.length ? searchItems.map(({name,Icon})=><button key={name} onClick={()=>{go(name);setSearchOpen(false);setSearchQuery('');}}><Icon size={17}/><span>{name}</span><ArrowUpLeft size={14}/></button>) : <p>לא נמצאו תוצאות. נסה מילה אחרת.</p>}</div><small>Esc לסגירה · Ctrl K לפתיחה</small></div></div>}
     {notice && <div className="toast"><div><Sparkles size={17}/></div><span>{notice}</span><button onClick={()=>setNotice('')}><X size={16}/></button></div>}
   </div>;
 }
