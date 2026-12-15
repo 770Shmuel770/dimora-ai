@@ -181,3 +181,14 @@ button:disabled{cursor:not-allowed}
 
 /* Compact sidebar toggle button */
 .topbar .mobile-menu{width:30px;height:30px;min-width:30px;padding:0;border-radius:8px}
+
+
+/* Interactive preview for generated GLB files */
+.creation-preview-art.has-model{display:block;height:320px;padding:0;background:#0b1020}
+.model-viewer{position:relative;width:100%;height:100%;min-height:240px;overflow:hidden;border-radius:10px}
+.model-viewer-canvas{position:absolute;inset:0;width:100%;height:100%}
+.model-viewer-status{position:absolute;inset:auto 12px 12px;padding:9px 11px;border:1px solid #52678f;background:#101b31eF;color:#c8d8f5;border-radius:8px;text-align:center;font-size:10px;line-height:1.6;pointer-events:none}
+.model-viewer-status.error{color:#ffd1d7;border-color:#8c4d63;background:#321c2aeF}
+.model-viewer-hint{position:absolute;right:10px;bottom:10px;padding:6px 9px;border-radius:7px;background:#101b31c9;color:#aabbd9;font-size:9px;pointer-events:none}
+@media(max-width:800px){.creation-preview-art.has-model{height:290px}}
+@media(max-width:540px){.creation-preview-art.has-model{height:260px}}
