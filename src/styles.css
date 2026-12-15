@@ -178,3 +178,6 @@ button:disabled{cursor:not-allowed}
   .sidebar.open{transform:translateX(0)}
   .app-shell.desktop-menu-closed .main-area{width:100%;margin-right:0}
 }
+
+/* Compact sidebar toggle button */
+.topbar .mobile-menu{width:30px;height:30px;min-width:30px;padding:0;border-radius:8px}
