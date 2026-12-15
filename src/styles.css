@@ -162,3 +162,8 @@
 .notification-item:last-child{border-bottom:0}
 .notification-item-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#1d3d4b;color:#8ee3e8}
 .notification-item b{font-size:11px}.notification-item p{font-size:10px;line-height:1.7;color:#a0afc9;margin:4px 0}.notification-item small{font-size:9px;color:#7284a5}
+
+
+/* Keyboard accessibility */
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7de3e8;outline-offset:3px}
+button:disabled{cursor:not-allowed}
