@@ -4,7 +4,7 @@ import {
   Users, GraduationCap, Settings, Search, Bell, ChevronDown, Plus,
   ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
   Rotate3D, Move3D, Scaling, MousePointer2, Eye, MoreHorizontal, Play, Clock3,
-  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine
+  Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine, Save, UserRound, BellRing
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
@@ -31,7 +31,16 @@ function App() {
   const [page, setPage] = useState('בית');
   const [material, setMaterial] = useState('chrome');
   const [prompt, setPrompt] = useState('');
-  const [mode, setMode] = useState('מתחיל');
+  const [mode, setMode] = useState(() => {
+    try { return localStorage.getItem('dimora-editor-mode') || 'מתחיל'; } catch { return 'מתחיל'; }
+  });
+  const [profileName, setProfileName] = useState(() => {
+    try { return localStorage.getItem('dimora-profile-name') || 'היוצר שלי'; } catch { return 'היוצר שלי'; }
+  });
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
+    try { return localStorage.getItem('dimora-notifications-enabled') !== 'false'; } catch { return true; }
+  });
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [notice, setNotice] = useState('');
   const [bridgeToken, setBridgeToken] = useState(() => {
     try {
@@ -177,14 +186,14 @@ function App() {
       <div className="side-bottom">
         <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>setNotice('מסלולי המנוי יתווספו בשלב מאוחר יותר.')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
         <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
-        <div className="profile-row"><div className="profile-avatar">י</div><div><b>היוצר שלי</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
+        <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
     {mobileOpen && <div className="scrim" onClick={closeMenu}/>}
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={toggleMenu} aria-label={mobileOpen || desktopMenuOpen ? "סגירת תפריט" : "פתיחת תפריט"} aria-expanded={window.matchMedia("(max-width: 800px)").matches ? mobileOpen : desktopMenuOpen}>{mobileOpen || desktopMenuOpen ? <X size={16}/> : <Menu size={16}/>}</button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
-        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><div className="notification-wrap"><button className="icon-btn notification" onClick={()=>{setNotificationOpen(open=>!open);setNotifications(items=>items.map(item=>({...item,read:true})));}} aria-label="התראות" aria-expanded={notificationOpen}><Bell size={18}/>{unreadNotifications>0&&<i/>}</button>{notificationOpen&&<div className="notification-panel"><div className="notification-panel-head"><b>התראות</b><span>{notifications.length} הודעות</span></div>{notifications.length===0?<p className="notification-empty">עדיין אין התראות. כשתסתיים יצירת מודל, תופיע כאן הודעה חדשה.</p>:notifications.map(item=><div className="notification-item" key={item.id}><span className="notification-item-icon"><Box size={16}/></span><div><b>{item.title}</b><p>{item.message}</p><small>{item.time}</small></div></div>)}</div>}</div><div className="top-avatar">י</div></div>
+        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><div className="notification-wrap"><button className="icon-btn notification" onClick={()=>{setNotificationOpen(open=>!open);setNotifications(items=>items.map(item=>({...item,read:true})));}} aria-label="התראות" aria-expanded={notificationOpen}><Bell size={18}/>{unreadNotifications>0&&<i/>}</button>{notificationOpen&&<div className="notification-panel"><div className="notification-panel-head"><b>התראות</b><span>{notifications.length} הודעות</span></div>{notifications.length===0?<p className="notification-empty">עדיין אין התראות. כשתסתיים יצירת מודל, תופיע כאן הודעה חדשה.</p>:notifications.map(item=><div className="notification-item" key={item.id}><span className="notification-item-icon"><Box size={16}/></span><div><b>{item.title}</b><p>{item.message}</p><small>{item.time}</small></div></div>)}</div>}</div><div className="top-avatar">{profileName.trim().charAt(0) || "י"}</div></div>
       </header>
       {page==='בית' ? <div className="page-content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>setNotice('עדיין אין פעילות להצגה. הפרויקטים שתיצור יופיעו כאן בהמשך.')}><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
@@ -227,6 +236,24 @@ function App() {
               <small className="bridge-security"><LockKeyhole size={11}/> המפתח נשמר במחשב זה למשך 7 ימים.</small>
             </section><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
+      </div> : page==='הגדרות' ? <div className="settings-page">
+        <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון מקומי · ללא התחברות</small></div></div></div>
+        <div className="settings-grid">
+          <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><UserRound size={18}/></span><div><h2>פרטי משתמש</h2><p>השם שיוצג באזור האישי שלך.</p></div></div>
+            <label className="settings-field"><span>שם לתצוגה</span><input value={profileName} maxLength={28} onChange={e=>{setProfileName(e.target.value);setSettingsSaved(false);}} placeholder="איך להציג אותך?"/></label>
+            <div className="settings-readonly"><span>סוג חשבון</span><b>חשבון אישי מקומי</b></div>
+            <small className="settings-help">מערכת הרשמה והתחברות תתווסף בהמשך. כרגע השם נשמר בדפדפן הזה בלבד.</small>
+          </section>
+          <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><SlidersHorizontal size={18}/></span><div><h2>העדפות סביבת עבודה</h2><p>בחר את מצב העבודה שיופיע בעורך.</p></div></div>
+            <label className="settings-field"><span>מצב עבודה מועדף</span><select value={mode} onChange={e=>{setMode(e.target.value);setSettingsSaved(false);}}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></label>
+            <div className="settings-readonly"><span>שפת הממשק</span><b>עברית</b></div>
+            <div className="settings-readonly"><span>ערכת נושא</span><b>כהה</b></div>
+          </section>
+          <section className="settings-card settings-card-wide"><div className="settings-card-title"><span className="settings-card-icon"><BellRing size={18}/></span><div><h2>התראות</h2><p>שליטה בהודעות שמופיעות בתוך האתר.</p></div></div>
+            <label className="settings-toggle"><span><b>התראות בתוך DIMORA</b><small>הצגת הודעות על פעולות ויצירת מודלים.</small></span><input type="checkbox" checked={notificationsEnabled} onChange={e=>{setNotificationsEnabled(e.target.checked);setSettingsSaved(false);}}/><i/></label>
+          </section>
+        </div>
+        <div className="settings-actions"><span className="settings-save-note">{settingsSaved ? 'ההגדרות נשמרו בדפדפן הזה.' : 'השינויים יישמרו לאחר לחיצה על שמירה.'}</span><button className="primary-btn" onClick={()=>{try{localStorage.setItem('dimora-profile-name',profileName.trim() || 'היוצר שלי');localStorage.setItem('dimora-notifications-enabled',String(notificationsEnabled));localStorage.setItem('dimora-editor-mode',mode);setProfileName(profileName.trim() || 'היוצר שלי');setSettingsSaved(true);}catch{setNotice('לא ניתן לשמור את ההגדרות בדפדפן.');}}}><Save size={16}/> שמירת הגדרות</button></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
     </main>
