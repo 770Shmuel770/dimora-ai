@@ -191,7 +191,6 @@ function App() {
       </div>
       <div className="side-bottom">
         <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>setNotice('מסלולי המנוי יתווספו בשלב מאוחר יותר.')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
-        <button className={`nav-item ${page==='ניהול'?'active':''}`} onClick={()=>go('ניהול')}><ShieldCheck size={17}/><span>מערכת ניהול</span><i className="admin-nav-tag">ADMIN</i></button>
         <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
