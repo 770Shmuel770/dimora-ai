@@ -28,7 +28,9 @@ function Brand() {
   return <div className="brand"><img src={dimoraLogo} alt="DIMORA AI" /></div>;
 }
 function App() {
-  const [page, setPage] = useState('בית');
+  const [page, setPage] = useState(() => {
+    try { return localStorage.getItem('dimora-start-page') || 'בית'; } catch { return 'בית'; }
+  });
   const [material, setMaterial] = useState('chrome');
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState(() => {
@@ -41,6 +43,9 @@ function App() {
     try { return localStorage.getItem('dimora-notifications-enabled') !== 'false'; } catch { return true; }
   });
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [startPage, setStartPage] = useState(() => {
+    try { return localStorage.getItem('dimora-start-page') || 'בית'; } catch { return 'בית'; }
+  });
   const [notice, setNotice] = useState('');
   const [bridgeToken, setBridgeToken] = useState(() => {
     try {
@@ -246,6 +251,7 @@ function App() {
           </section>
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><SlidersHorizontal size={18}/></span><div><h2>העדפות סביבת עבודה</h2><p>בחר את מצב העבודה שיופיע בעורך.</p></div></div>
             <label className="settings-field"><span>מצב עבודה מועדף</span><select value={mode} onChange={e=>{setMode(e.target.value);setSettingsSaved(false);}}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></label>
+            <label className="settings-field"><span>העמוד שיוצג בפתיחת האתר</span><select value={startPage} onChange={e=>{setStartPage(e.target.value);setSettingsSaved(false);}}><option value="בית">עמוד הבית</option><option value="מרכז היצירה">מרכז היצירה</option></select></label>
             <div className="settings-readonly"><span>שפת הממשק</span><b>עברית</b></div>
             <div className="settings-readonly"><span>ערכת נושא</span><b>כהה</b></div>
           </section>
@@ -253,7 +259,7 @@ function App() {
             <label className="settings-toggle"><span><b>התראות בתוך DIMORA</b><small>הצגת הודעות על פעולות ויצירת מודלים.</small></span><input type="checkbox" checked={notificationsEnabled} onChange={e=>{setNotificationsEnabled(e.target.checked);setSettingsSaved(false);}}/><i/></label>
           </section>
         </div>
-        <div className="settings-actions"><span className="settings-save-note">{settingsSaved ? 'ההגדרות נשמרו בדפדפן הזה.' : 'השינויים יישמרו לאחר לחיצה על שמירה.'}</span><button className="primary-btn" onClick={()=>{try{localStorage.setItem('dimora-profile-name',profileName.trim() || 'היוצר שלי');localStorage.setItem('dimora-notifications-enabled',String(notificationsEnabled));localStorage.setItem('dimora-editor-mode',mode);setProfileName(profileName.trim() || 'היוצר שלי');setSettingsSaved(true);}catch{setNotice('לא ניתן לשמור את ההגדרות בדפדפן.');}}}><Save size={16}/> שמירת הגדרות</button></div>
+        <div className="settings-actions"><span className="settings-save-note">{settingsSaved ? 'ההגדרות נשמרו בדפדפן הזה.' : 'השינויים יישמרו לאחר לחיצה על שמירה.'}</span><div className="settings-action-buttons"><button className="settings-reset-btn" onClick={()=>{if(!window.confirm('לאפס את כל הגדרות המשתמש לברירת המחדל?'))return;setProfileName('היוצר שלי');setMode('מתחיל');setStartPage('בית');setNotificationsEnabled(true);try{localStorage.removeItem('dimora-profile-name');localStorage.removeItem('dimora-editor-mode');localStorage.removeItem('dimora-start-page');localStorage.removeItem('dimora-notifications-enabled');setSettingsSaved(true);}catch{setNotice('לא ניתן לאפס את ההגדרות בדפדפן.');}}}>איפוס הגדרות</button><button className="primary-btn" onClick={()=>{try{localStorage.setItem('dimora-profile-name',profileName.trim() || 'היוצר שלי');localStorage.setItem('dimora-notifications-enabled',String(notificationsEnabled));localStorage.setItem('dimora-editor-mode',mode);localStorage.setItem('dimora-start-page',startPage);setProfileName(profileName.trim() || 'היוצר שלי');setSettingsSaved(true);}catch{setNotice('לא ניתן לשמור את ההגדרות בדפדפן.');}}}><Save size={16}/> שמירת הגדרות</button></div></div>
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
     </main>
