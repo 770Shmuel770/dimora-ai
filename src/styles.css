@@ -309,3 +309,8 @@ button:disabled{cursor:not-allowed}
 .auth-entry-actions{box-shadow:0 5px 18px rgba(0,0,0,.18)}
 @media(max-width:800px){.topbar-actions{gap:8px}.topbar-actions .search-box{order:1;width:min(100%,310px);min-width:180px}.auth-entry{order:2}}
 @media(max-width:560px){.topbar-actions .search-box{min-width:0;width:42px;padding:0;justify-content:center}.topbar-actions .search-box span,.topbar-actions .search-box kbd{display:none}.auth-entry-login,.auth-entry-signup{padding:7px 8px;font-size:10px}}
+
+/* Stack login and signup controls vertically instead of side by side */
+.auth-entry-actions{flex-direction:column;align-items:stretch;gap:7px;padding:7px;min-width:116px}
+.auth-entry-login,.auth-entry-signup{width:100%;justify-content:center;min-height:36px;box-sizing:border-box}
+@media(max-width:560px){.auth-entry-actions{min-width:104px;gap:5px}.auth-entry-login,.auth-entry-signup{min-height:32px}}
