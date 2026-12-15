@@ -81,7 +81,7 @@ function App() {
   }, []);
   useEffect(() => {
     const handleShortcut = event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
         event.preventDefault();
         setSearchOpen(true);
       }
@@ -168,7 +168,7 @@ function App() {
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
-        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl K</kbd></button><button className="icon-btn notification" onClick={()=>setNotice('אין התראות חדשות כרגע.')} aria-label="התראות"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
+        <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button><button className="icon-btn notification" onClick={()=>setNotice('אין התראות חדשות כרגע.')} aria-label="התראות"><Bell size={18}/><i/></button><div className="top-avatar">י</div></div>
       </header>
       {page==='בית' ? <div className="page-content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>setNotice('עדיין אין פעילות להצגה. הפרויקטים שתיצור יופיעו כאן בהמשך.')}><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
@@ -214,7 +214,7 @@ function App() {
       </div> : <div className="placeholder-page"><div className="placeholder-icon"><Sparkles size={27}/></div><div className="eyebrow"><span className="eyebrow-line"/> DIMORA STUDIO</div><h1>{page}</h1><p>המרחב הזה נמצא בתהליך בנייה. הוא יתחבר בהמשך למערכות היצירה של DIMORA AI.</p><button className="primary-btn" onClick={()=>go('בית')}>חזרה לעמוד הבית <ArrowUpLeft size={16}/></button></div>}
       <footer className="footer"><strong className="footer-brand">DIMORA AI</strong><span>© 2026 DIMORA AI. כל הזכויות שמורות.</span><span className="footer-status"><i/> סביבת פיתוח</span></footer>
     </main>
-    {searchOpen && <div className="search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setSearchOpen(false);}}><div className="search-dialog" role="dialog" aria-modal="true" aria-label="חיפוש באתר"><div className="search-dialog-input"><Search size={18}/><input autoFocus value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder="חפש עמוד או כלי ב־DIMORA..."/><button onClick={()=>setSearchOpen(false)} aria-label="סגירה"><X size={17}/></button></div><div className="search-results">{searchItems.length ? searchItems.map(({name,Icon})=><button key={name} onClick={()=>{go(name);setSearchOpen(false);setSearchQuery('');}}><Icon size={17}/><span>{name}</span><ArrowUpLeft size={14}/></button>) : <p>לא נמצאו תוצאות. נסה מילה אחרת.</p>}</div><small>Esc לסגירה · Ctrl K לפתיחה</small></div></div>}
+    {searchOpen && <div className="search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setSearchOpen(false);}}><div className="search-dialog" role="dialog" aria-modal="true" aria-label="חיפוש באתר"><div className="search-dialog-input"><Search size={18}/><input autoFocus value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder="חפש עמוד או כלי ב־DIMORA..."/><button onClick={()=>setSearchOpen(false)} aria-label="סגירה"><X size={17}/></button></div><div className="search-results">{searchItems.length ? searchItems.map(({name,Icon})=><button key={name} onClick={()=>{go(name);setSearchOpen(false);setSearchQuery('');}}><Icon size={17}/><span>{name}</span><ArrowUpLeft size={14}/></button>) : <p>לא נמצאו תוצאות. נסה מילה אחרת.</p>}</div><small>Esc לסגירה · Ctrl + Shift + F לפתיחה</small></div></div>}
     {notice && <div className="toast"><div><Sparkles size={17}/></div><span>{notice}</span><button onClick={()=>setNotice('')}><X size={16}/></button></div>}
   </div>;
 }
