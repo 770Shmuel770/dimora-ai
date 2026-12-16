@@ -5,7 +5,7 @@ import {
   ArrowUpLeft, Sparkles, ImagePlus, Type, Upload, SlidersHorizontal,
   Rotate3D, Move3D, Scaling, MousePointer2, Eye, MoreHorizontal, Play, Clock3,
   Command, Crown, CircleHelp, Menu, X, Check, LockKeyhole, Copy, Trash2, PencilLine, Save, UserRound, BellRing,
-  ShieldCheck, Activity, UsersRound, Database, Megaphone, Settings2, FileText
+  ShieldCheck, Activity, UsersRound, Database, Megaphone, Settings2, FileText, CreditCard, Wallet, ReceiptText
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
@@ -54,6 +54,7 @@ function App() {
     try { return localStorage.getItem('dimora-notifications-enabled') !== 'false'; } catch { return true; }
   });
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [subscriptionInfo, setSubscriptionInfo] = useState({loading:false, plan:'free', status:'inactive', credits:null, error:''});
   const [startPage, setStartPage] = useState(() => {
     try { return localStorage.getItem('dimora-start-page') || 'בית'; } catch { return 'בית'; }
   });
@@ -206,8 +207,30 @@ function App() {
     }
   };
   const activeMaterial = materials.find(m => m.id === material);
-  const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
+  const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}], ['מנויים ותשלומים', {name:'מנויים ותשלומים', Icon:CreditCard}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
+  useEffect(() => {
+    if (page !== 'מנויים ותשלומים') return;
+    let active = true;
+    setSubscriptionInfo(s => ({...s, loading:true, error:''}));
+    (async () => {
+      try {
+        const {data:{user}, error:userError} = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error('יש להתחבר לחשבון כדי לצפות בפרטי המנוי.');
+        const [billingResult, creditsResult] = await Promise.all([
+          supabase.from('billing_accounts').select('plan,status,provider,current_period_end').eq('user_id',user.id).maybeSingle(),
+          supabase.from('credit_accounts').select('balance,lifetime_used').eq('user_id',user.id).maybeSingle()
+        ]);
+        if (billingResult.error) throw billingResult.error;
+        if (creditsResult.error) throw creditsResult.error;
+        if (active) setSubscriptionInfo({loading:false,plan:billingResult.data?.plan||'free',status:billingResult.data?.status||'inactive',provider:billingResult.data?.provider||null,periodEnd:billingResult.data?.current_period_end||null,credits:creditsResult.data?.balance??0,used:creditsResult.data?.lifetime_used??0,error:''});
+      } catch (error) {
+        if (active) setSubscriptionInfo(s=>({...s,loading:false,error:error.message||'לא ניתן לטעון את פרטי המנוי.'}));
+      }
+    })();
+    return () => {active=false;};
+  }, [page]);
   const choosePlan = async (plan) => {
     if (plan.id !== 'free') {
       setNotice('בחירת מסלול בתשלום תופעל לאחר חיבור ספק תשלומים.');
@@ -298,7 +321,7 @@ function App() {
       </div>
       <div className="side-bottom">
         <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>go('מסלולים')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
-        <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
+        <button className={`nav-item ${page==='מנויים ותשלומים'?'active':''}`} onClick={()=>go('מנויים ותשלומים')}><CreditCard size={17}/>מנויים ותשלומים</button>\n        <button className={`nav-item ${page==='הגדרות'?'active':''}`} onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
@@ -390,7 +413,26 @@ function App() {
           </div></td></tr>}</React.Fragment>)}</tbody></table></div> : <div className="admin-users-empty">לא נמצאו משתמשים שתואמים לחיפוש.</div>}
         </section>
         <div className="admin-users-footnote"><ShieldCheck size={16}/> נתוני חשבונות נשלפים מ־Supabase. פרויקטים, שימוש בקרדיטים ומנויים יתעדכנו ככל שהפעולות באתר יירשמו במערכת.</div>
-      </div> : page==='מסלולים' ? <Plans onChoose={choosePlan} /> : page==='הגדרות' ? <div className="settings-page">
+      </div> : page==='מסלולים' ? <Plans onChoose={choosePlan} /> : page==='מנויים ותשלומים' ? <div className="settings-page">
+         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ACCOUNT & BILLING</div><h1>מנויים <span>ותשלומים</span></h1><p>כאן אפשר לראות את המסלול, הקרדיטים ופרטי החיוב שלך.</p></div></div>
+         {subscriptionInfo.loading ? <div className="settings-card">טוען את פרטי המנוי...</div> : subscriptionInfo.error ? <div className="settings-card"><div className="auth-error">{subscriptionInfo.error}</div></div> : <>
+           <div className="settings-grid">
+             <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><Crown size={18}/></span><div><h2>המסלול שלי</h2><p>המסלול הפעיל בחשבון DIMORA שלך.</p></div></div>
+               <div className="settings-readonly"><span>מסלול נוכחי</span><b>{subscriptionInfo.plan==='free'?'Free · חינמי':subscriptionInfo.plan}</b></div>
+               <div className="settings-readonly"><span>מצב המנוי</span><b>{subscriptionInfo.status==='active'?'פעיל':subscriptionInfo.status==='trialing'?'תקופת ניסיון':subscriptionInfo.status==='past_due'?'ממתין לתשלום':subscriptionInfo.status==='canceled'?'בוטל':'לא פעיל'}</b></div>
+               {subscriptionInfo.periodEnd && <div className="settings-readonly"><span>תוקף עד</span><b>{new Date(subscriptionInfo.periodEnd).toLocaleDateString('he-IL')}</b></div>}
+               <button className="primary-btn" onClick={()=>go('מסלולים')}>צפייה ושדרוג מסלול <ArrowUpLeft size={16}/></button>
+             </section>
+             <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><Wallet size={18}/></span><div><h2>יתרת קרדיטים</h2><p>הקרדיטים הזמינים לשימוש בחשבון.</p></div></div>
+               <div className="billing-credit-total">{subscriptionInfo.credits??0}<small>קרדיטים זמינים</small></div>
+               <div className="settings-readonly"><span>קרדיטים שנוצלו לאורך זמן</span><b>{subscriptionInfo.used??0}</b></div>
+             </section>
+             <section className="settings-card settings-card-wide"><div className="settings-card-title"><span className="settings-card-icon"><ReceiptText size={18}/></span><div><h2>תשלומים וקבלות</h2><p>היסטוריית חיובים ומסמכי תשלום.</p></div></div>
+               <div className="billing-empty"><ReceiptText size={22}/><b>אין עדיין תשלומים להצגה</b><span>מערכת סליקה והפקת קבלות עדיין לא חוברה. לא מתבצע חיוב דרך המסך הזה.</span></div>
+             </section>
+           </div>
+         </>}
+       </div> : page==='הגדרות' ? <div className="settings-page">
         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון DIMORA AI</small></div></div></div>
         <div className="settings-grid">
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><UserRound size={18}/></span><div><h2>פרטי משתמש</h2><p>השם שיוצג באזור האישי שלך.</p></div></div>
