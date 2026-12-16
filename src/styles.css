@@ -450,3 +450,20 @@ button:disabled{cursor:not-allowed}
 .plan-action:hover{background:#35374a}.plan-action-primary{background:#806be4;border-color:#806be4;color:#fff}.plan-action-primary:hover{background:#917df0}
 .plans-footnote{margin:22px 2px 0;color:#888da2;font-size:12px;line-height:1.8}
 @media(max-width:900px){.plans-grid{grid-template-columns:1fr;max-width:540px;margin:auto}.plans-heading{align-items:flex-start;flex-direction:column}.plans-page{padding:28px 18px 42px}.plan-description{min-height:0}}
+
+
+/* Slightly more compact typography on the plans page */
+.plans-heading h1{font-size:clamp(27px,3.4vw,39px);letter-spacing:-1.2px}
+.plans-heading p{font-size:14px}
+.plans-heading-mark{font-size:13px;padding:10px 14px}
+.plan-card{padding:22px 21px 20px}
+.plan-name{font-size:16px}
+.plan-price strong{font-size:34px}
+.plan-price span{font-size:12px}
+.plan-description{font-size:12px}
+.plan-quota{padding:13px 12px}
+.plan-quota b{font-size:14px}
+.plan-quota span{font-size:12px}
+.plan-features li{font-size:12px}
+.plan-action{font-size:13px;min-height:42px}
+.plans-footnote{font-size:11px}
