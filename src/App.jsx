@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
+import Plans from './Plans.jsx';
 import { supabase } from './lib/supabase.js';
 import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
 
@@ -273,7 +274,7 @@ function App() {
         {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`} aria-current={page===name ? 'page' : undefined}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
       </div>
       <div className="side-bottom">
-        <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>setNotice('מסלולי המנוי יתווספו בשלב מאוחר יותר.')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
+        <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>go('מסלולים')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
         <button className="nav-item" onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
@@ -366,7 +367,7 @@ function App() {
           </div></td></tr>}</React.Fragment>)}</tbody></table></div> : <div className="admin-users-empty">לא נמצאו משתמשים שתואמים לחיפוש.</div>}
         </section>
         <div className="admin-users-footnote"><ShieldCheck size={16}/> נתוני חשבונות נשלפים מ־Supabase. פרויקטים, שימוש בקרדיטים ומנויים יתעדכנו ככל שהפעולות באתר יירשמו במערכת.</div>
-      </div> : page==='הגדרות' ? <div className="settings-page">
+      </div> : page==='מסלולים' ? <Plans onChoose={()=>setNotice('בחירת מסלול ותשלום יופעלו לאחר חיבור ספק תשלומים ואישור תנאי החיוב.')} /> : page==='הגדרות' ? <div className="settings-page">
         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון DIMORA AI</small></div></div></div>
         <div className="settings-grid">
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><UserRound size={18}/></span><div><h2>פרטי משתמש</h2><p>השם שיוצג באזור האישי שלך.</p></div></div>
