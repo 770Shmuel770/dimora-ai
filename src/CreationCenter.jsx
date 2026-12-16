@@ -53,6 +53,7 @@ export default function CreationCenter({ onNotice, onModelCreated }) {
       const result = await createImageModel(imageFile);
       setModelFile(result);
       setGenerationMessage('המודל נוצר בהצלחה. אפשר להוריד את קובץ GLB.');
+      if (onModelCreated) await onModelCreated({ fileName, result });
     } catch (error) {
       setGenerationMessage(error?.message || 'לא הצלחנו ליצור את המודל. נסה שוב מאוחר יותר.');
     } finally {
