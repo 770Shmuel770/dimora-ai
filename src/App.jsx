@@ -41,6 +41,8 @@ function App() {
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminUsersLoading, setAdminUsersLoading] = useState(false);
   const [adminUsersError, setAdminUsersError] = useState('');
+  const [adminSavingUserId, setAdminSavingUserId] = useState(null);
+  const [adminRefreshKey, setAdminRefreshKey] = useState(0);
   const [adminUserSearch, setAdminUserSearch] = useState('');
   const [selectedAdminUserId, setSelectedAdminUserId] = useState(null);
   const [prompt, setPrompt] = useState('');
@@ -164,14 +166,36 @@ function App() {
     let active = true;
     setAdminUsersLoading(true);
     setAdminUsersError('');
-    supabase.rpc('admin_list_users').then(({data,error}) => {
+    Promise.all([
+      supabase.rpc('admin_list_users'),
+      supabase.rpc('admin_list_user_entitlements')
+    ]).then(([usersResult, entitlementsResult]) => {
       if (!active) return;
-      if (error) setAdminUsersError('לא ניתן לטעון את רשימת המשתמשים: ' + error.message);
-      else setAdminUsers(Array.isArray(data) ? data : []);
+      if (usersResult.error || entitlementsResult.error) {
+        setAdminUsersError('לא ניתן לטעון את נתוני המשתמשים וההרשאות: ' + (usersResult.error?.message || entitlementsResult.error?.message));
+      } else {
+        const entitlements = new Map((entitlementsResult.data || []).map(item => [item.user_id, item]));
+        setAdminUsers((usersResult.data || []).map(user => {
+          const entitlement = entitlements.get(user.user_id) || {};
+          return {
+            ...user,
+            creation_limit: entitlement.creation_limit ?? null,
+            creations_this_month: Number(entitlement.creations_this_month || 0),
+            admin_edit_plan: user.plan || 'free',
+            admin_edit_balance: String(user.credit_balance ?? 0),
+            admin_edit_limit: entitlement.creation_limit == null ? '' : String(entitlement.creation_limit)
+          };
+        }));
+      }
       setAdminUsersLoading(false);
+    }).catch(error => {
+      if (active) {
+        setAdminUsersError('לא ניתן לטעון את רשימת המשתמשים: ' + (error.message || 'שגיאה לא ידועה'));
+        setAdminUsersLoading(false);
+      }
     });
     return () => { active = false; };
-  }, [page, isAdmin]);
+  }, [page, isAdmin, adminRefreshKey]);
 
   useEffect(() => {
     if (bridgeToken) checkBlenderBridge();
@@ -209,6 +233,41 @@ function App() {
   const activeMaterial = materials.find(m => m.id === material);
   const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}], ['מנויים ותשלומים', {name:'מנויים ותשלומים', Icon:CreditCard}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
+  const saveAdminUserEntitlements = async user => {
+    const plan = user.admin_edit_plan ?? user.plan ?? 'free';
+    const balance = Number(user.admin_edit_balance ?? user.credit_balance ?? 0);
+    const limitText = user.admin_edit_limit !== undefined
+      ? String(user.admin_edit_limit)
+      : (user.creation_limit == null ? '' : String(user.creation_limit));
+    const creationLimit = limitText.trim() === '' ? null : Number(limitText);
+    if (!Number.isInteger(balance) || balance < 0 || balance > 1000000 ||
+        (creationLimit !== null && (!Number.isInteger(creationLimit) || creationLimit < 0 || creationLimit > 100000))) {
+      setNotice('בדוק את הערכים: קרדיטים ומספר יצירות חייבים להיות מספרים שלמים וחיוביים.');
+      return;
+    }
+    setAdminSavingUserId(user.user_id);
+    try {
+      const { data, error } = await supabase.rpc('admin_update_user_entitlements', {
+        p_user_id: user.user_id,
+        p_plan: plan,
+        p_credit_balance: balance,
+        p_creation_limit: creationLimit
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error('העדכון לא אושר על ידי השרת.');
+      setAdminUsers(items => items.map(item => item.user_id === user.user_id ? {
+        ...item, plan, credit_balance: balance, creation_limit: creationLimit,
+        subscription_status: 'active',
+        admin_edit_plan: plan, admin_edit_balance: String(balance),
+        admin_edit_limit: creationLimit == null ? '' : String(creationLimit)
+      } : item));
+      setNotice('ההרשאות של המשתמש עודכנו ונשמרו בשרת.');
+    } catch (error) {
+      setNotice('לא ניתן לשמור את ההרשאות: ' + (error.message || 'שגיאה לא ידועה'));
+    } finally {
+      setAdminSavingUserId(null);
+    }
+  };
   useEffect(() => {
     if (page !== 'מנויים ותשלומים') return;
     let active = true;
@@ -404,13 +463,26 @@ function App() {
           <article><span className="admin-users-stat-icon gold"><Sparkles size={19}/></span><small>קרדיטים שנוצלו</small><b>{adminUsers.reduce((n,u)=>n+Number(u.credits_used||0),0)}</b><em>לפי רישומי המערכת</em></article>
         </div>
         <section className="admin-users-panel">
-          <div className="admin-users-panel-head"><div><h2>כל המשתמשים</h2><p>בחר משתמש כדי לפתוח את כרטיס הנתונים המלא שלו.</p></div><label className="admin-users-search"><Search size={16}/><input value={adminUserSearch} onChange={e=>setAdminUserSearch(e.target.value)} placeholder="חיפוש לפי שם או דוא״ל..."/></label><button className="admin-refresh-button" onClick={()=>{setSelectedAdminUserId(null);go('ניהול משתמשים');}}>רענון נתונים</button></div>
+          <div className="admin-users-panel-head"><div><h2>כל המשתמשים</h2><p>בחר משתמש כדי לפתוח את כרטיס הנתונים המלא שלו.</p></div><label className="admin-users-search"><Search size={16}/><input value={adminUserSearch} onChange={e=>setAdminUserSearch(e.target.value)} placeholder="חיפוש לפי שם או דוא״ל..."/></label><button className="admin-refresh-button" onClick={()=>{setSelectedAdminUserId(null);setAdminRefreshKey(value=>value+1);}}>רענון נתונים</button></div>
           {adminUsersLoading ? <div className="admin-users-empty">טוען את נתוני המשתמשים...</div> : adminUsersError ? <div className="auth-error">{adminUsersError}</div> : adminUsers.filter(u=>(u.display_name+' '+u.email).toLowerCase().includes(adminUserSearch.toLowerCase())).length ? <div className="admin-users-table-wrap"><table className="admin-users-table"><thead><tr><th>משתמש</th><th>תפקיד</th><th>פרויקטים</th><th>יצירות</th><th>קרדיטים נוצלו</th><th>מנוי</th><th>הצטרפות</th><th></th></tr></thead><tbody>{adminUsers.filter(u=>(u.display_name+' '+u.email).toLowerCase().includes(adminUserSearch.toLowerCase())).map(user=><React.Fragment key={user.user_id}><tr className={selectedAdminUserId===user.user_id?'selected':''} onClick={()=>setSelectedAdminUserId(selectedAdminUserId===user.user_id?null:user.user_id)}><td><div className="admin-table-user"><span>{(user.display_name||user.email||'מ').charAt(0).toUpperCase()}</span><div><b>{user.display_name||'ללא שם תצוגה'}</b><small>{user.email}</small></div></div></td><td><span className={user.role==='admin'?'admin-role-pill':'admin-role-pill regular'}>{user.role==='admin'?'מנהל':'משתמש'}</span></td><td>{user.project_count||0}</td><td>{user.completed_generations||0}</td><td>{user.credits_used||0}</td><td><span className={user.subscription_status==='active'?'admin-plan-pill active':'admin-plan-pill'}>{user.plan==='free'?'חינמי':user.plan} · {user.subscription_status==='active'?'פעיל':user.subscription_status==='trialing'?'ניסיון':user.subscription_status==='past_due'?'ממתין לתשלום':'ללא מנוי פעיל'}</span></td><td>{new Date(user.created_at).toLocaleDateString('he-IL')}</td><td><button className="admin-view-user" onClick={e=>{e.stopPropagation();setSelectedAdminUserId(selectedAdminUserId===user.user_id?null:user.user_id);}}>{selectedAdminUserId===user.user_id?'סגירה':'פרטים'}</button></td></tr>
           {selectedAdminUserId===user.user_id&&<tr className="admin-user-detail-row"><td colSpan="8"><div className="admin-user-detail">
             <div className="admin-user-detail-head"><div><span className="admin-detail-avatar">{(user.display_name||user.email||'מ').charAt(0).toUpperCase()}</span><div><h3>{user.display_name||'משתמש ללא שם'}</h3><p>{user.email}</p></div></div><span className="admin-detail-id">ID: {user.user_id}</span></div>
-            <div className="admin-detail-metrics"><div><small>קרדיטים שנותרו</small><b>{user.credit_balance===null?'לא הוגדר':user.credit_balance}</b></div><div><small>קרדיטים שנוצלו</small><b>{user.credits_used||0}</b></div><div><small>כלל ניסיונות יצירה</small><b>{user.generations_count||0}</b></div><div><small>התחברות אחרונה</small><b>{user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString('he-IL'):'טרם התחבר'}</b></div><div><small>תוכנית</small><b>{user.plan||'free'}</b></div><div><small>מצב תשלום</small><b>{user.subscription_status||'לא הוגדר'}</b></div></div>
+            <div className="admin-detail-metrics"><div><small>קרדיטים שנותרו</small><b>{user.credit_balance===null?'לא הוגדר':user.credit_balance}</b></div><div><small>קרדיטים שנוצלו</small><b>{user.credits_used||0}</b></div><div><small>כלל ניסיונות יצירה</small><b>{user.generations_count||0}</b></div><div><small>התחברות אחרונה</small><b>{user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString('he-IL'):'טרם התחבר'}</b></div><div><small>תוכנית</small><b>{user.plan||'free'}</b></div><div><small>יצירות החודש</small><b>{user.creations_this_month||0} / {user.creation_limit==null?'ללא הגבלה':user.creation_limit}</b></div><div><small>מצב מנוי</small><b>{user.subscription_status||'לא הוגדר'}</b></div></div>
             <div className="admin-detail-columns"><section><h4>פרויקטים אחרונים</h4>{user.projects?.length?user.projects.map(project=><div className="admin-detail-list-row" key={project.id}><FolderKanban size={15}/><span><b>{project.name}</b><small>{new Date(project.created_at).toLocaleDateString('he-IL')} · {project.status}</small></span></div>):<p className="admin-detail-empty">אין עדיין פרויקטים שמורים לחשבון הזה.</p>}</section><section><h4>פעילות יצירה אחרונה</h4>{user.recent_activity?.length?user.recent_activity.map(event=><div className="admin-detail-list-row" key={event.id}><WandSparkles size={15}/><span><b>{event.input_type==='image'?'יצירה מתמונה':event.input_type==='text'?'יצירה מטקסט':event.input_type}</b><small>{new Date(event.created_at).toLocaleString('he-IL')} · {event.status==='completed'?'הושלם':event.status==='failed'?'נכשל':'בתהליך'} · {event.credits_used} קרדיטים</small></span></div>):<p className="admin-detail-empty">אין עדיין רישומי יצירה. הפעילות תופיע לאחר חיבור תהליך היצירה ליומן.</p>}</section></div>
-            <p className="admin-detail-note">פרטי מנוי ותשלום יוצגו רק לאחר חיבור ספק תשלומים. פרטי סיסמה אינם נגישים למנהל.</p>
+            <section className="admin-entitlements-panel">
+              <div className="admin-entitlements-heading"><div><h4>ניהול הרשאות ומסלול</h4><p>השינויים נשמרים בשרת ומשפיעים על היכולת ליצור מודלים.</p></div><ShieldCheck size={18}/></div>
+              <div className="admin-entitlements-fields">
+                <label><span>מסלול משתמש</span><select value={user.admin_edit_plan ?? user.plan ?? 'free'} onChange={e=>{
+                  const plan=e.target.value;
+                  const defaults={free:{credits:100,limit:'5'},pro:{credits:500,limit:'20'},business:{credits:2000,limit:''}}[plan];
+                  setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_plan:plan,admin_edit_balance:String(defaults.credits),admin_edit_limit:defaults.limit}:item));
+                }}><option value="free">Free</option><option value="pro">Pro</option><option value="business">Pro Business</option></select></label>
+                <label><span>יתרת קרדיטים</span><input type="number" min="0" max="1000000" step="1" value={user.admin_edit_balance ?? String(user.credit_balance ?? 0)} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_balance:e.target.value}:item))}/></label>
+                <label><span>מכסת יצירות בחודש</span><input type="number" min="0" max="100000" step="1" placeholder="ללא הגבלה" value={user.admin_edit_limit !== undefined ? user.admin_edit_limit : (user.creation_limit==null?'':String(user.creation_limit))} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_limit:e.target.value}:item))}/></label>
+              </div>
+              <div className="admin-entitlements-footer"><small>השאר את מכסת היצירות ריקה כדי לאפשר יצירות ללא הגבלה. בחירת מסלול ממלאת ערכי ברירת מחדל שאפשר לשנות.</small><button disabled={adminSavingUserId===user.user_id} onClick={()=>saveAdminUserEntitlements(user)}>{adminSavingUserId===user.user_id?'שומר...':'שמירת הרשאות'} <Save size={15}/></button></div>
+            </section>
+            <p className="admin-detail-note">פרטי סיסמה אינם נגישים למנהל. שינוי הרשאות מתבצע רק באמצעות בדיקת מנהל בצד השרת.</p>
           </div></td></tr>}</React.Fragment>)}</tbody></table></div> : <div className="admin-users-empty">לא נמצאו משתמשים שתואמים לחיפוש.</div>}
         </section>
         <div className="admin-users-footnote"><ShieldCheck size={16}/> נתוני חשבונות נשלפים מ־Supabase. פרויקטים, שימוש בקרדיטים ומנויים יתעדכנו ככל שהפעולות באתר יירשמו במערכת.</div>
