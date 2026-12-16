@@ -315,13 +315,14 @@ function App() {
   return <div className={`app-shell ${desktopMenuOpen ? "" : "desktop-menu-closed"}`}>
     <aside className={`sidebar ${mobileOpen ? 'open' : ''} ${desktopMenuOpen ? '' : 'desktop-hidden'}`}>
       <div className="side-top"><Brand/><button className="icon-btn mobile-close" onClick={closeMenu} aria-label="סגירת תפריט"><X size={18}/></button></div>
-      <button className="workspace-switch" onClick={()=>setNotice('ניהול סביבות עבודה יתווסף בהמשך.')}><div className="workspace-avatar">D</div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
+      <button className="workspace-switch" onClick={()=>setNotice('ניהול סביבות עבודה יתווסף בהמשך.')}><div className="workspace-avatar"><Box size={17}/></div><div><b>הסטודיו שלי</b><small>תוכנית יוצרים</small></div><ChevronDown size={15}/></button>
       <div className="nav-scroll">
         {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`} aria-current={page===name ? 'page' : undefined}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
       </div>
       <div className="side-bottom">
-        <button className={`nav-item ${page==='מנויים ותשלומים'?'active':''}`} onClick={()=>go('מנויים ותשלומים')}><CreditCard size={17}/>מנויים ותשלומים</button>\n        <button className={`nav-item ${page==='הגדרות'?'active':''}`} onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>go('מסלולים')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
+        <button className={`nav-item ${page==='מנויים ותשלומים'?'active':''}`} onClick={()=>go('מנויים ותשלומים')}><CreditCard size={17}/>מנויים ותשלומים</button>
+        <button className={`nav-item ${page==='הגדרות'?'active':''}`} onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
