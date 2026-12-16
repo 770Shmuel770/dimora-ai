@@ -14,6 +14,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
   const [generationMessage, setGenerationMessage] = useState('');
   const [modelFile, setModelFile] = useState(null);
   const [creditBalance, setCreditBalance] = useState(null);
+  const [unlimitedCredits, setUnlimitedCredits] = useState(false);
 
   useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
 
@@ -22,8 +23,11 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      const { data, error } = await supabase.from('credit_accounts').select('balance').eq('user_id', user.id).maybeSingle();
-      if (active && !error) setCreditBalance(Number(data?.balance ?? 0));
+      const { data, error } = await supabase.from('credit_accounts').select('balance,unlimited_credits').eq('user_id', user.id).maybeSingle();
+      if (active && !error) {
+        setCreditBalance(Number(data?.balance ?? 0));
+        setUnlimitedCredits(Boolean(data?.unlimited_credits));
+      }
     })();
     return () => { active = false; };
   }, []);
@@ -99,6 +103,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
       }
       reservation = reserved;
       setCreditBalance(Number(reserved.balance));
+      setUnlimitedCredits(Boolean(reserved.unlimited_credits));
       setGenerationMessage('הקרדיטים נשמרו. מתחבר למנוע התלת־ממד ומעלה את התמונה...');
       const result = await createImageModel(imageFile);
       const { data: finished, error: finishError } = await supabase.functions.invoke('manage-model-credits', {
@@ -108,13 +113,17 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         const { data: refunded } = await supabase.functions.invoke('manage-model-credits', {
           body: { action: 'refund', event_id: reservation.event_id, reason: 'finalize_failed' }
         });
-        if (refunded?.success) setCreditBalance(Number(refunded.balance));
+        if (refunded?.success) {
+          setCreditBalance(Number(refunded.balance));
+          setUnlimitedCredits(Boolean(refunded.unlimited_credits));
+        }
         reservation = null;
         throw new Error('המודל נוצר, אך שמירת הפרויקט נכשלה. הקרדיטים הוחזרו לחשבון.');
       }
       setModelFile(result);
       setGenerationMessage('המודל נוצר ונשמר בפרויקטים שלך. נוצלו 20 קרדיטים.');
       setCreditBalance(Number(reservation.balance));
+      setUnlimitedCredits(Boolean(reservation.unlimited_credits));
       onNotice('המודל נשמר בפרויקטים. נוצלו 20 קרדיטים.');
     } catch (error) {
       if (reservation?.event_id) {
@@ -151,7 +160,8 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage}/>
         </label>{image && <button className="remove-image" onClick={()=>{URL.revokeObjectURL(image);setImage(null);setImageFile(null);setFileName('');setModelFile(null);setGenerationMessage('');}}><X size={14}/> הסר תמונה</button>}</div>}
         <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>Stable Fast 3D · חיצוני</b></div></div>
-        {creditBalance === 0 && <div className="creation-no-credits" role="status"><div><b>נגמרו לך הקרדיטים</b><span>כדי להמשיך ליצור, אפשר לעבור לעמוד המסלולים ולבדוק את האפשרויות.</span></div><button onClick={onViewPlans}>לצפייה במסלולים <ArrowUpLeft size={15}/></button></div>}
+        {unlimitedCredits && <div className="creation-unlimited-status" role="status"><b>קרדיטים ללא הגבלה</b><span>אפשר ליצור בלי להפחית קרדיטים מהחשבון.</span></div>}
+        {!unlimitedCredits && creditBalance === 0 && <div className="creation-no-credits" role="status"><div><b>נגמרו לך הקרדיטים</b><span>כדי להמשיך ליצור, אפשר לעבור לעמוד המסלולים ולבדוק את האפשרויות.</span></div><button onClick={onViewPlans}>לצפייה במסלולים <ArrowUpLeft size={15}/></button></div>}
         <button className="creation-submit" onClick={start} disabled={isGenerating || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.url} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
