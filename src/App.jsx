@@ -208,6 +208,29 @@ function App() {
   const activeMaterial = materials.find(m => m.id === material);
   const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
+  const choosePlan = async (plan) => {
+    if (plan.id !== 'free') {
+      setNotice('בחירת מסלול בתשלום תופעל לאחר חיבור ספק תשלומים.');
+      return;
+    }
+    setNotice('מפעיל את המסלול החינמי...');
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!userData?.user) {
+        setNotice('כדי להפעיל את המסלול החינמי צריך להתחבר לחשבון DIMORA.');
+        return;
+      }
+      const { data, error } = await supabase.rpc('activate_free_plan');
+      if (error) throw error;
+      if (!data?.success) throw new Error('הפעלת המסלול לא הושלמה.');
+      go('בית');
+      setNotice('המסלול החינמי הופעל בהצלחה! קיבלת 100 קרדיטים.');
+    } catch (error) {
+      console.error('Free plan activation failed', error);
+      setNotice('לא הצלחנו להפעיל את המסלול כרגע. נסה שוב מאוחר יותר.');
+    }
+  };
   const create = () => { go('מרכז היצירה'); setNotice('כרגע אפשר ליצור מודל מתמונה באמצעות Stable Fast 3D. יצירה מטקסט תתווסף בהמשך.'); };
   const recordCreatedModel = async ({ fileName }) => {
     try {
@@ -367,7 +390,7 @@ function App() {
           </div></td></tr>}</React.Fragment>)}</tbody></table></div> : <div className="admin-users-empty">לא נמצאו משתמשים שתואמים לחיפוש.</div>}
         </section>
         <div className="admin-users-footnote"><ShieldCheck size={16}/> נתוני חשבונות נשלפים מ־Supabase. פרויקטים, שימוש בקרדיטים ומנויים יתעדכנו ככל שהפעולות באתר יירשמו במערכת.</div>
-      </div> : page==='מסלולים' ? <Plans onChoose={()=>setNotice('בחירת מסלול ותשלום יופעלו לאחר חיבור ספק תשלומים ואישור תנאי החיוב.')} /> : page==='הגדרות' ? <div className="settings-page">
+      </div> : page==='מסלולים' ? <Plans onChoose={choosePlan} /> : page==='הגדרות' ? <div className="settings-page">
         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון DIMORA AI</small></div></div></div>
         <div className="settings-grid">
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><UserRound size={18}/></span><div><h2>פרטי משתמש</h2><p>השם שיוצג באזור האישי שלך.</p></div></div>
