@@ -58,7 +58,7 @@ export default function Plans({ onChoose }) {
         <p className="plan-description">{plan.description}</p>
         <div className="plan-quota"><b>{plan.models}</b><span>{plan.credits}</span></div>
         <ul className="plan-features">{plan.features.map(feature=><li key={feature}><Check size={15}/>{feature}</li>)}</ul>
-        <button className={plan.featured?'plan-action plan-action-primary':'plan-action'} onClick={onChoose}>{plan.action}<ArrowUpLeft size={15}/></button>
+        <button className={plan.featured?'plan-action plan-action-primary':'plan-action'} onClick={()=>onChoose(plan)}>{plan.action}<ArrowUpLeft size={15}/></button>
       </article>)}
     </div>
     <p className="plans-footnote">* במסלול Pro Business חלה מדיניות שימוש הוגן ומגבלות קיבולת המערכת. הקרדיטים החודשיים אינם נצברים ומתאפסים בתחילת כל תקופת חיוב. מחירי המנוי מוצגים בדולר. רכישה ותשלום עדיין אינם פעילים באתר.</p>
