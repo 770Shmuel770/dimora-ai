@@ -35,6 +35,8 @@ function App() {
   });
   const [material, setMaterial] = useState('chrome');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [registeredUsers, setRegisteredUsers] = useState(null);
+  const [usersCountError, setUsersCountError] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState(() => {
     try { return localStorage.getItem('dimora-editor-mode') || 'מתחיל'; } catch { return 'מתחיל'; }
@@ -130,6 +132,24 @@ function App() {
 
   useEffect(() => {
     if (page === 'ניהול' && !isAdmin) setPage('בית');
+  }, [page, isAdmin]);
+
+  useEffect(() => {
+    if (page !== 'ניהול' || !isAdmin) return;
+    let active = true;
+    const loadUserCount = async () => {
+      setUsersCountError(false);
+      const { data, error } = await supabase.rpc('admin_user_count');
+      if (!active) return;
+      if (error) {
+        setUsersCountError(true);
+        setRegisteredUsers(null);
+      } else {
+        setRegisteredUsers(Number(data));
+      }
+    };
+    loadUserCount();
+    return () => { active = false; };
   }, [page, isAdmin]);
 
   useEffect(() => {
@@ -271,13 +291,13 @@ function App() {
             </section><div className="property-title"><SlidersHorizontal size={15}/> מאפייני תצוגה</div><div className="property-line"><span>חומר פעיל</span><b>{activeMaterial.name}</b></div><div className="property-line"><span>מצב עבודה</span><b>{mode}</b></div><button className="outline-wide" onClick={()=>setNotice('שמירת פרויקטים תופעל לאחר חיבור מסד נתונים.')}>שמור פרויקט <Plus size={14}/></button></div>
           </aside></div>
       </div> : page==='ניהול' ? <div className="admin-page">
-        <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ADMIN CONTROL CENTER</div><h1>מערכת <span>ניהול</span></h1><p>מרכז בקרה לניהול DIMORA AI, השירותים והפעילות באתר.</p></div><div className="admin-secure-note"><ShieldCheck size={17}/><span><b>מצב תצוגה ראשוני</b><small>ניהול מאובטח לפי חשבון מנהל יתחבר בהמשך.</small></span></div></div>
+        <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ADMIN CONTROL CENTER</div><h1>מערכת <span>ניהול</span></h1><p>מרכז בקרה לניהול DIMORA AI, השירותים והפעילות באתר.</p></div><div className="admin-secure-note"><ShieldCheck size={17}/><span><b>מצב תצוגה ראשוני</b><small>ניהול מאובטח לפי הרשאת מנהל.</small></span></div></div>
         <div className="admin-warning"><ShieldCheck size={17}/><span><b>אזור מנהל מאובטח:</b> העמוד מוצג רק לחשבון שקיבל הרשאת מנהל במסד הנתונים. חלק מכלי הניהול עדיין בשלבי פיתוח.</span></div>
         <div className="admin-stats">
-          <article className="admin-stat"><span className="admin-stat-icon users"><UsersRound size={19}/></span><small>משתמשים רשומים</small><b>טרם מחובר</b><em>נדרש מסד נתונים וכניסה לחשבון</em></article>
+          <article className="admin-stat"><span className="admin-stat-icon users"><UsersRound size={19}/></span><small>משתמשים רשומים</small><b>{registeredUsers === null ? (usersCountError ? 'לא ניתן לטעון' : 'טוען...') : registeredUsers.toLocaleString('he-IL')}</b><em>חשבונות במערכת המשתמשים</em></article>
           <article className="admin-stat"><span className="admin-stat-icon projects"><FolderKanban size={19}/></span><small>פרויקטים</small><b>טרם מחובר</b><em>שמירת פרויקטים תתווסף בהמשך</em></article>
           <article className="admin-stat"><span className="admin-stat-icon engine"><Activity size={19}/></span><small>מנוע יצירת מודלים</small><b>Stable Fast 3D</b><em>תלוי בזמינות השרת ובסינון הרשת</em></article>
-          <article className="admin-stat"><span className="admin-stat-icon storage"><Database size={19}/></span><small>אחסון ונתונים</small><b>לא מחובר</b><em>חיבור שרת ומסד נתונים בהמשך</em></article>
+          <article className="admin-stat"><span className="admin-stat-icon storage"><Database size={19}/></span><small>אחסון ונתונים</small><b>Supabase מחובר</b><em>מסד הנתונים פעיל</em></article>
         </div>
         <div className="admin-section-title"><div><h2>כלי ניהול</h2><p>קיצורי דרך לאזורי הבקרה המרכזיים.</p></div><span className="admin-preview-chip">גרסה ראשונית</span></div>
         <div className="admin-tools-grid">
@@ -290,12 +310,12 @@ function App() {
         </div>
         <div className="admin-bottom-card"><div><b>השלב הבא למערכת ניהול מלאה</b><p>חיבור מערכת התחברות, תפקיד מנהל שנבדק בשרת, מסד נתונים ויומן פעולות.</p></div><span><ShieldCheck size={18}/> אבטחה לפני פרסום</span></div>
       </div> : page==='הגדרות' ? <div className="settings-page">
-        <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון מקומי · ללא התחברות</small></div></div></div>
+        <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון DIMORA AI</small></div></div></div>
         <div className="settings-grid">
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><UserRound size={18}/></span><div><h2>פרטי משתמש</h2><p>השם שיוצג באזור האישי שלך.</p></div></div>
             <label className="settings-field"><span>שם לתצוגה</span><input value={profileName} maxLength={28} onChange={e=>{setProfileName(e.target.value);setSettingsSaved(false);}} placeholder="איך להציג אותך?"/></label>
             <div className="settings-readonly"><span>סוג חשבון</span><b>חשבון אישי מקומי</b></div>
-            <small className="settings-help">מערכת הרשמה והתחברות תתווסף בהמשך. כרגע השם נשמר בדפדפן הזה בלבד.</small>
+            <small className="settings-help">החשבון מחובר למערכת המשתמשים של DIMORA AI.</small>
           </section>
           <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><SlidersHorizontal size={18}/></span><div><h2>העדפות סביבת עבודה</h2><p>בחר את מצב העבודה שיופיע בעורך.</p></div></div>
             <label className="settings-field"><span>מצב עבודה מועדף</span><select value={mode} onChange={e=>{setMode(e.target.value);setSettingsSaved(false);}}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></label>
