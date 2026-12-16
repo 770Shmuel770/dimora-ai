@@ -16,7 +16,8 @@ function isQuotaError(message) {
 }
 
 function isFilterRedirect(message) {
-  return /text\\/html|<html|parent\\.document\\.location|window\\.location\\s*=|access denied|blocked by/i.test(message);
+  const text = String(message || '').toLowerCase();
+  return ['text/html', '<html', 'parent.document.location', 'window.location', 'access denied', 'blocked by'].some(part => text.includes(part));
 }
 
 function isConnectionError(message) {
