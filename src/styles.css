@@ -467,3 +467,7 @@ button:disabled{cursor:not-allowed}
 .plan-features li{font-size:12px}
 .plan-action{font-size:13px;min-height:42px}
 .plans-footnote{font-size:11px}
+
+/* Smaller label for the DIMORA plans badge */
+.plans-heading-mark{font-size:11px;gap:8px;padding:9px 12px}
+.plans-heading-mark svg{width:18px;height:18px}
