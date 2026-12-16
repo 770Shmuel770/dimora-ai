@@ -24,8 +24,7 @@ const plans = [
     commercial: 'שימוש מסחרי מותר',
     description: 'ליוצרים שרוצים יותר מקום להתקדם.',
     features: ['יצירת עד 20 מודלים בחודש', '500 קרדיטים לעריכות', 'הקרדיטים מתאפסים בכל חודש', 'שימוש מסחרי מותר'],
-    action: 'בחירת Pro',
-    featured: true
+    action: 'בחירת Pro'
   },
   {
     id: 'business',
@@ -37,7 +36,8 @@ const plans = [
     commercial: 'שימוש מסחרי מותר',
     description: 'לעבודה בהיקף רחב יותר.',
     features: ['יצירת מודלים ללא הגבלה*', '2,000 קרדיטים לעריכות', 'הקרדיטים מתאפסים בכל חודש', 'שימוש מסחרי מותר'],
-    action: 'בחירת Pro Business'
+    action: 'בחירת Pro Business',
+    featured: true
   }
 ];
 
