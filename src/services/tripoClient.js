@@ -15,6 +15,10 @@ function isQuotaError(message) {
   return /GPU|quota|busy|queue|rate.?limit|too many|exceeded.*limit/i.test(message);
 }
 
+function isFilterRedirect(message) {
+  return /text\\/html|<html|parent\\.document\\.location|window\\.location\\s*=|access denied|blocked by/i.test(message);
+}
+
 function isConnectionError(message) {
   return /not valid JSON|Unexpected end of JSON|Unexpected token|404|Not Found|Failed to fetch|NetworkError|502|503|504|500|server error|html/i.test(message);
 }
@@ -90,6 +94,11 @@ export async function createImageModel(imageFile) {
     result = await callModelApi(imageFile);
   } catch (firstError) {
     const firstMessage = getErrorText(firstError);
+
+    // A network-filter redirect is not a transient Space restart; do not retry it.
+    if (isFilterRedirect(firstMessage)) {
+      throw explainError(firstError);
+    }
 
     // A stale Gradio client can survive a Space restart. Discard it and reconnect once.
     if (!isConnectionError(firstMessage) || isQuotaError(firstMessage)) {
