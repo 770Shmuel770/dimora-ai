@@ -486,3 +486,20 @@ button:disabled{cursor:not-allowed}
 .creation-no-credits button{display:flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;padding:10px 13px;border:1px solid #8e7acb;border-radius:9px;background:#6252a4;color:white;font-size:11px;font-weight:700;cursor:pointer}
 .creation-no-credits button:hover{filter:brightness(1.13)}
 @media(max-width:560px){.creation-no-credits{align-items:stretch;flex-direction:column}.creation-no-credits button{width:100%}}
+
+
+/* Secure admin entitlement controls */
+.admin-entitlements-panel{margin-top:20px;padding:18px;border:1px solid rgba(146,126,224,.28);border-radius:14px;background:rgba(91,75,145,.09)}
+.admin-entitlements-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#b9a7ff}
+.admin-entitlements-heading h4{margin:0 0 5px;color:#f3efff;font-size:14px}
+.admin-entitlements-heading p{margin:0;color:#9da2b5;font-size:11px;line-height:1.6}
+.admin-entitlements-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-entitlements-fields label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.admin-entitlements-fields label span{font-size:11px;color:#b8bfd0}
+.admin-entitlements-fields input,.admin-entitlements-fields select{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid rgba(171,177,205,.22);border-radius:9px;background:#171a28;color:#f3f4fb;font:inherit;font-size:13px;outline:none}
+.admin-entitlements-fields input:focus,.admin-entitlements-fields select:focus{border-color:#9b83ed;box-shadow:0 0 0 2px rgba(155,131,237,.13)}
+.admin-entitlements-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.admin-entitlements-footer small{max-width:460px;color:#929bb0;font-size:10px;line-height:1.65}
+.admin-entitlements-footer button{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:39px;padding:9px 14px;border:1px solid rgba(179,158,255,.45);border-radius:9px;background:#6855a8;color:white;font-size:12px;font-weight:700;cursor:pointer}
+.admin-entitlements-footer button:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.admin-entitlements-fields{grid-template-columns:1fr}.admin-entitlements-footer{align-items:stretch;flex-direction:column}.admin-entitlements-footer button{width:100%}}
