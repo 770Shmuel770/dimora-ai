@@ -37,6 +37,9 @@ function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [registeredUsers, setRegisteredUsers] = useState(null);
   const [usersCountError, setUsersCountError] = useState(false);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+  const [adminUsersError, setAdminUsersError] = useState('');
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState(() => {
     try { return localStorage.getItem('dimora-editor-mode') || 'מתחיל'; } catch { return 'מתחיל'; }
@@ -149,6 +152,20 @@ function App() {
       }
     };
     loadUserCount();
+    return () => { active = false; };
+  }, [page, isAdmin]);
+
+  useEffect(() => {
+    if (page !== 'ניהול משתמשים' || !isAdmin) return;
+    let active = true;
+    setAdminUsersLoading(true);
+    setAdminUsersError('');
+    supabase.rpc('admin_list_users').then(({data,error}) => {
+      if (!active) return;
+      if (error) setAdminUsersError('לא ניתן לטעון את רשימת המשתמשים: ' + error.message);
+      else setAdminUsers(Array.isArray(data) ? data : []);
+      setAdminUsersLoading(false);
+    });
     return () => { active = false; };
   }, [page, isAdmin]);
 
@@ -301,7 +318,7 @@ function App() {
         </div>
         <div className="admin-section-title"><div><h2>כלי ניהול</h2><p>קיצורי דרך לאזורי הבקרה המרכזיים.</p></div><span className="admin-preview-chip">גרסה ראשונית</span></div>
         <div className="admin-tools-grid">
-          <button className="admin-tool-card" onClick={()=>setNotice('ניהול משתמשים יופעל לאחר הוספת הרשמה, התחברות והרשאות מנהל מאובטחות.')}><span className="admin-tool-icon"><UsersRound size={20}/></span><b>ניהול משתמשים</b><small>חשבונות, תפקידים והרשאות</small><em>בפיתוח</em></button>
+          <button className="admin-tool-card" onClick={()=>go('ניהול משתמשים')}><span className="admin-tool-icon"><UsersRound size={20}/></span><b>ניהול משתמשים</b><small>צפייה בחשבונות הרשומים באתר</small><em>פתיחת רשימת משתמשים</em></button>
           <button className="admin-tool-card" onClick={()=>setNotice('ניהול פרויקטים יופעל לאחר חיבור מסד נתונים לשמירת פרויקטים.')}><span className="admin-tool-icon purple"><FolderKanban size={20}/></span><b>ניהול פרויקטים</b><small>צפייה בפרויקטים וטיפול בהם</small><em>בפיתוח</em></button>
           <button className="admin-tool-card" onClick={()=>go('מרכז היצירה')}><span className="admin-tool-icon cyan"><Activity size={20}/></span><b>מנוע המידול</b><small>מעבר למרכז היצירה ובדיקת המנוע</small><em>פתיחת מרכז היצירה</em></button>
           <button className="admin-tool-card" onClick={()=>setNotice('ניהול הודעות מערכת יתווסף עם חיבור שרת הניהול.')}><span className="admin-tool-icon amber"><Megaphone size={20}/></span><b>הודעות מערכת</b><small>הודעות ועדכונים לכל המשתמשים</small><em>בפיתוח</em></button>
@@ -309,6 +326,13 @@ function App() {
           <button className="admin-tool-card" onClick={()=>setNotice('יומן פעילות יופעל לאחר חיבור מערכת משתמשים ומסד נתונים.')}><span className="admin-tool-icon purple"><FileText size={20}/></span><b>יומן פעילות</b><small>מעקב אחר פעולות במערכת</small><em>בפיתוח</em></button>
         </div>
         <div className="admin-bottom-card"><div><b>השלב הבא למערכת ניהול מלאה</b><p>חיבור מערכת התחברות, תפקיד מנהל שנבדק בשרת, מסד נתונים ויומן פעולות.</p></div><span><ShieldCheck size={18}/> אבטחה לפני פרסום</span></div>
+      </div> : page==='ניהול משתמשים' ? <div className="admin-page">
+        <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ADMIN CONTROL CENTER</div><h1>ניהול <span>משתמשים</span></h1><p>רשימת החשבונות שנרשמו ל־DIMORA AI.</p></div><button className="outline-wide" onClick={()=>go('ניהול')}>חזרה למרכז הניהול</button></div>
+        <div className="admin-warning"><ShieldCheck size={17}/><span>הנתונים נשלפים ישירות ממסד הנתונים. אזור זה זמין למנהל בלבד.</span></div>
+        <div className="settings-card">
+          <div className="settings-card-title"><span className="settings-card-icon"><UsersRound size={18}/></span><div><h2>חשבונות רשומים ({adminUsers.length})</h2><p>כתובת דוא״ל, שם ותפקיד.</p></div><button className="outline-wide" onClick={()=>go('ניהול משתמשים')}>רענון</button></div>
+          {adminUsersLoading ? <p>טוען משתמשים...</p> : adminUsersError ? <div className="auth-error">{adminUsersError}</div> : adminUsers.length ? <div className="admin-users-list">{adminUsers.map(user=><div className="admin-user-row" key={user.user_id}><span className="auth-user-avatar">{(user.display_name || user.email || 'מ').charAt(0).toUpperCase()}</span><div className="admin-user-details"><b>{user.display_name || 'ללא שם תצוגה'}</b><small>{user.email}</small></div><span className={user.role==='admin'?'admin-user-role':'admin-user-role regular'}>{user.role==='admin'?'מנהל':'משתמש'}</span><small>{new Date(user.created_at).toLocaleDateString('he-IL')}</small></div>)}</div> : <p>עדיין לא נמצאו חשבונות רשומים.</p>}
+        </div>
       </div> : page==='הגדרות' ? <div className="settings-page">
         <div className="settings-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL SPACE</div><h1>הגדרות <span>המשתמש</span></h1><p>התאם את סביבת העבודה שלך ב־DIMORA AI.</p></div><div className="settings-account-badge"><span className="settings-account-avatar">{profileName.trim().charAt(0) || 'י'}</span><div><b>{profileName}</b><small>חשבון DIMORA AI</small></div></div></div>
         <div className="settings-grid">
