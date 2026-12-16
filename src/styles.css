@@ -471,3 +471,7 @@ button:disabled{cursor:not-allowed}
 /* Smaller label for the DIMORA plans badge */
 .plans-heading-mark{font-size:11px;gap:8px;padding:9px 12px}
 .plans-heading-mark svg{width:18px;height:18px}
+
+/* Compact DIMORA plans badge further */
+.plans-heading-mark{font-size:10px;gap:6px;padding:7px 10px}
+.plans-heading-mark svg{width:16px;height:16px}
