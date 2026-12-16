@@ -285,11 +285,11 @@ function App() {
         if (!user) throw new Error('יש להתחבר לחשבון כדי לצפות בפרטי המנוי.');
         const [billingResult, creditsResult] = await Promise.all([
           supabase.from('billing_accounts').select('plan,status,provider,current_period_end').eq('user_id',user.id).maybeSingle(),
-          supabase.from('credit_accounts').select('balance,lifetime_used').eq('user_id',user.id).maybeSingle()
+          supabase.from('credit_accounts').select('balance,lifetime_used,unlimited_credits').eq('user_id',user.id).maybeSingle()
         ]);
         if (billingResult.error) throw billingResult.error;
         if (creditsResult.error) throw creditsResult.error;
-        if (active) setSubscriptionInfo({loading:false,plan:billingResult.data?.plan||'free',status:billingResult.data?.status||'inactive',provider:billingResult.data?.provider||null,periodEnd:billingResult.data?.current_period_end||null,credits:creditsResult.data?.balance??0,used:creditsResult.data?.lifetime_used??0,error:''});
+        if (active) setSubscriptionInfo({loading:false,plan:billingResult.data?.plan||'free',status:billingResult.data?.status||'inactive',provider:billingResult.data?.provider||null,periodEnd:billingResult.data?.current_period_end||null,credits:creditsResult.data?.balance??0,unlimitedCredits:Boolean(creditsResult.data?.unlimited_credits),used:creditsResult.data?.lifetime_used??0,error:''});
       } catch (error) {
         if (active) setSubscriptionInfo(s=>({...s,loading:false,error:error.message||'לא ניתן לטעון את פרטי המנוי.'}));
       }
@@ -504,7 +504,7 @@ function App() {
                <button className="primary-btn" onClick={()=>go('מסלולים')}>צפייה ושדרוג מסלול <ArrowUpLeft size={16}/></button>
              </section>
              <section className="settings-card"><div className="settings-card-title"><span className="settings-card-icon"><Wallet size={18}/></span><div><h2>יתרת קרדיטים</h2><p>הקרדיטים הזמינים לשימוש בחשבון.</p></div></div>
-               <div className="billing-credit-total">{subscriptionInfo.credits??0}<small>קרדיטים זמינים</small></div>
+               <div className="billing-credit-total">{subscriptionInfo.unlimitedCredits ? "∞" : (subscriptionInfo.credits??0)}<small>{subscriptionInfo.unlimitedCredits ? "קרדיטים ללא הגבלה" : "קרדיטים זמינים"}</small></div>
                <div className="settings-readonly"><span>קרדיטים שנוצלו לאורך זמן</span><b>{subscriptionInfo.used??0}</b></div>
              </section>
              <section className="settings-card settings-card-wide"><div className="settings-card-title"><span className="settings-card-icon"><ReceiptText size={18}/></span><div><h2>תשלומים וקבלות</h2><p>היסטוריית חיובים ומסמכי תשלום.</p></div></div>
