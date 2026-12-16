@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
+import { supabase } from './lib/supabase.js';
 import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
 
 const nav = [
@@ -33,6 +34,7 @@ function App() {
     try { return localStorage.getItem('dimora-start-page') || 'בית'; } catch { return 'בית'; }
   });
   const [material, setMaterial] = useState('chrome');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState(() => {
     try { return localStorage.getItem('dimora-editor-mode') || 'מתחיל'; } catch { return 'מתחיל'; }
@@ -104,6 +106,32 @@ function App() {
     setSceneObjects(remaining);
     setSelectedObject(remaining[0]?.id || null);
   };
+  useEffect(() => {
+    let active = true;
+    const checkRole = async (currentSession) => {
+      if (!currentSession?.user) { if (active) setIsAdmin(false); return; }
+      const { data, error } = await supabase.from('profiles').select('role').eq('id', currentSession.user.id).maybeSingle();
+      if (active) setIsAdmin(!error && data?.role === 'admin');
+    };
+    supabase.auth.getSession().then(({ data }) => checkRole(data?.session));
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+      checkRole(currentSession);
+    });
+    const handleAdminNavigation = () => {
+      if (isAdmin) go('ניהול');
+    };
+    window.addEventListener('dimora:navigate', handleAdminNavigation);
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      window.removeEventListener('dimora:navigate', handleAdminNavigation);
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (page === 'ניהול' && !isAdmin) setPage('בית');
+  }, [page, isAdmin]);
+
   useEffect(() => {
     if (bridgeToken) checkBlenderBridge();
   }, []);
@@ -244,7 +272,7 @@ function App() {
           </aside></div>
       </div> : page==='ניהול' ? <div className="admin-page">
         <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ADMIN CONTROL CENTER</div><h1>מערכת <span>ניהול</span></h1><p>מרכז בקרה לניהול DIMORA AI, השירותים והפעילות באתר.</p></div><div className="admin-secure-note"><ShieldCheck size={17}/><span><b>מצב תצוגה ראשוני</b><small>ניהול מאובטח לפי חשבון מנהל יתחבר בהמשך.</small></span></div></div>
-        <div className="admin-warning"><LockKeyhole size={17}/><span><b>חשוב לדעת:</b> כרגע אין באתר מערכת משתמשים והרשאות אמיתית. מסך הניהול הוא ממשק ראשוני בלבד, והוא עדיין אינו מוגן מפני כניסה של משתמשים אחרים.</span></div>
+        <div className="admin-warning"><ShieldCheck size={17}/><span><b>אזור מנהל מאובטח:</b> העמוד מוצג רק לחשבון שקיבל הרשאת מנהל במסד הנתונים. חלק מכלי הניהול עדיין בשלבי פיתוח.</span></div>
         <div className="admin-stats">
           <article className="admin-stat"><span className="admin-stat-icon users"><UsersRound size={19}/></span><small>משתמשים רשומים</small><b>טרם מחובר</b><em>נדרש מסד נתונים וכניסה לחשבון</em></article>
           <article className="admin-stat"><span className="admin-stat-icon projects"><FolderKanban size={19}/></span><small>פרויקטים</small><b>טרם מחובר</b><em>שמירת פרויקטים תתווסף בהמשך</em></article>
