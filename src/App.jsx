@@ -320,7 +320,6 @@ function App() {
         {nav.map(group => <div className="nav-group" key={group.title}><label>{group.title}</label>{group.items.map(([name, Icon])=><button key={name} onClick={()=>go(name)} className={`nav-item ${page===name?'active':''}`} aria-current={page===name ? 'page' : undefined}><Icon size={17}/><span>{name}</span>{name==='מרכז היצירה'&&<i className="new-dot"/>}</button>)}</div>)}
       </div>
       <div className="side-bottom">
-        <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>go('מסלולים')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
         <button className={`nav-item ${page==='מנויים ותשלומים'?'active':''}`} onClick={()=>go('מנויים ותשלומים')}><CreditCard size={17}/>מנויים ותשלומים</button>\n        <button className={`nav-item ${page==='הגדרות'?'active':''}`} onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
@@ -350,7 +349,7 @@ function App() {
         </div>
         <section className="section-head lower-head"><div><h3>התחלה מהירה</h3><p>בחר נקודת פתיחה לפרויקט הבא שלך.</p></div></section>
         <div className="quick-grid"><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור דמות תלת־ממדית, העלה תמונה ברורה שלה במרכז היצירה.');}}><div className="quick-visual visual-character"><span>✧</span></div><b>דמות תלת־ממדית</b><small>התחלה מתמונה</small></button><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור מודל של מוצר, העלה תמונה ברורה שלו במרכז היצירה.');}}><div className="quick-visual visual-product"><span>◈</span></div><b>עיצוב מוצר</b><small>התחלה מתמונה</small></button><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור מודל של עולם או מבנה, העלה תמונת מקור מתאימה במרכז היצירה.');}}><div className="quick-visual visual-world"><span>✺</span></div><b>עולם פנטזיה</b><small>התחלה מתמונה</small></button></div>
-      </div> : page==='מרכז היצירה' ? <CreationCenter onNotice={setNotice} onModelCreated={recordCreatedModel}/> : page==='מידול ועריכה' ? <div className="studio-page">
+      </div> : page==='מרכז היצירה' ? <CreationCenter onNotice={setNotice} onModelCreated={recordCreatedModel} onViewPlans={()=>go('מסלולים')}/> : page==='מידול ועריכה' ? <div className="studio-page">
         <div className="studio-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WORKSPACE</div><h1>מידול <span>ועריכה</span></h1><p>סביבת עבודה תלת־ממדית לשליטה בכל פרט.</p></div><div className="mode-select"><span>סביבת עבודה</span><select value={mode} onChange={e=>setMode(e.target.value)}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></div></div>
         <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools">
                 <button title="בחירה" aria-label="בחירה" className={tool==='select'?'tool-active':''} onClick={()=>setTool('select')}><MousePointer2 size={16}/></button>
