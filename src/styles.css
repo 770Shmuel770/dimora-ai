@@ -325,3 +325,11 @@ button:disabled{cursor:not-allowed}
   .topbar-actions{flex-wrap:nowrap!important}
   .topbar-actions .search-box{width:36px;min-width:36px;flex:0 0 36px}
 }
+
+
+/* Admin shortcut shown only in the signed-in administrator account */
+.auth-admin-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:0 10px;border:1px solid #7863bb;border-radius:8px;background:linear-gradient(120deg,#30264f,#1d3550);color:#e3d8ff;font:inherit;font-size:10px;font-weight:750;white-space:nowrap;cursor:pointer;transition:filter .18s,transform .18s}
+.auth-admin-button:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.auth-admin-button:focus-visible{outline:2px solid #b8a4ff;outline-offset:3px}
+.auth-user-chip{gap:8px}
+@media(max-width:800px){.auth-admin-button{min-height:28px;padding:0 7px;font-size:9px}}
