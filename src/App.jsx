@@ -321,6 +321,7 @@ function App() {
       </div>
       <div className="side-bottom">
         <button className={`nav-item ${page==='מנויים ותשלומים'?'active':''}`} onClick={()=>go('מנויים ותשלומים')}><CreditCard size={17}/>מנויים ותשלומים</button>\n        <button className={`nav-item ${page==='הגדרות'?'active':''}`} onClick={()=>go('הגדרות')}><Settings size={17}/>הגדרות</button>
+        <div className="upgrade-card"><div className="upgrade-icon"><Crown size={17}/></div><b>פתח אפשרויות חדשות</b><p>כלים מתקדמים ליוצרים שלא עוצרים.</p><button onClick={()=>go('מסלולים')}>גלה את התוכניות <ArrowUpLeft size={14}/></button></div>
         <div className="profile-row"><div className="profile-avatar">{profileName.trim().charAt(0) || "י"}</div><div><b>{profileName}</b><small>חשבון אישי</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
