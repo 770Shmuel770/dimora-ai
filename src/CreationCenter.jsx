@@ -95,9 +95,11 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         body: { action: 'complete', event_id: reservation.event_id, file_name: fileName }
       });
       if (finishError || !finished?.success) {
-        await supabase.functions.invoke('manage-model-credits', {
+        const { data: refunded } = await supabase.functions.invoke('manage-model-credits', {
           body: { action: 'refund', event_id: reservation.event_id, reason: 'finalize_failed' }
         });
+        if (refunded?.success) setCreditBalance(Number(refunded.balance));
+        reservation = null;
         throw new Error('המודל נוצר, אך שמירת הפרויקט נכשלה. הקרדיטים הוחזרו לחשבון.');
       }
       setModelFile(result);
