@@ -208,6 +208,22 @@ function App() {
   const searchItems = [...new Map([...nav.flatMap(group => group.items.map(([name, Icon]) => [name, {name, Icon}])), ['הגדרות', {name:'הגדרות', Icon:Settings}]]).values()].filter(item => item.name.includes(searchQuery.trim()));
   const go = p => { setPage(p); setMobileOpen(false); };
   const create = () => { go('מרכז היצירה'); setNotice('כרגע אפשר ליצור מודל מתמונה באמצעות Stable Fast 3D. יצירה מטקסט תתווסף בהמשך.'); };
+  const recordCreatedModel = async ({ fileName }) => {
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const user = userData?.user;
+      if (!user) return;
+      const projectName = (fileName || 'מודל חדש').replace(/\\.[^.]+$/, '').slice(0, 90) || 'מודל חדש';
+      const { data: project, error: projectError } = await supabase.from('user_projects').insert({ user_id: user.id, name: projectName, description: 'נוצר במרכז היצירה מתמונה', status: 'active' }).select('id').single();
+      if (projectError) throw projectError;
+      const { error: eventError } = await supabase.from('generation_events').insert({ user_id: user.id, project_id: project.id, input_type: 'image', status: 'completed', model_format: 'GLB', credits_used: 0, details: { source: 'creation-center' } });
+      if (eventError) throw eventError;
+      setNotice('המודל נשמר ברשימת הפרויקטים ונרשם ביומן הפעילות.');
+    } catch (error) {
+      console.error('Could not save generated model activity', error);
+      setNotice('המודל נוצר, אך שמירת הפעילות לחשבון נכשלה. אפשר להמשיך להשתמש במודל.');
+    }
+  };
   const checkBlenderBridge = async () => {
     setBridgeBusy(true);
     setBridgeStatus('בודק חיבור...');
@@ -287,7 +303,7 @@ function App() {
         </div>
         <section className="section-head lower-head"><div><h3>התחלה מהירה</h3><p>בחר נקודת פתיחה לפרויקט הבא שלך.</p></div></section>
         <div className="quick-grid"><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור דמות תלת־ממדית, העלה תמונה ברורה שלה במרכז היצירה.');}}><div className="quick-visual visual-character"><span>✧</span></div><b>דמות תלת־ממדית</b><small>התחלה מתמונה</small></button><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור מודל של מוצר, העלה תמונה ברורה שלו במרכז היצירה.');}}><div className="quick-visual visual-product"><span>◈</span></div><b>עיצוב מוצר</b><small>התחלה מתמונה</small></button><button onClick={()=>{go('מרכז היצירה');setNotice('כדי ליצור מודל של עולם או מבנה, העלה תמונת מקור מתאימה במרכז היצירה.');}}><div className="quick-visual visual-world"><span>✺</span></div><b>עולם פנטזיה</b><small>התחלה מתמונה</small></button></div>
-      </div> : page==='מרכז היצירה' ? <CreationCenter onNotice={setNotice}/> : page==='מידול ועריכה' ? <div className="studio-page">
+      </div> : page==='מרכז היצירה' ? <CreationCenter onNotice={setNotice} onModelCreated={recordCreatedModel}/> : page==='מידול ועריכה' ? <div className="studio-page">
         <div className="studio-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WORKSPACE</div><h1>מידול <span>ועריכה</span></h1><p>סביבת עבודה תלת־ממדית לשליטה בכל פרט.</p></div><div className="mode-select"><span>סביבת עבודה</span><select value={mode} onChange={e=>setMode(e.target.value)}><option>מתחיל</option><option>מקצועי</option><option>קולנועי</option></select></div></div>
         <div className="editor-layout"><div className="viewport-panel"><div className="viewport-toolbar"><div className="view-label"><span className="live-dot"/> תצוגה מקדימה <small>SCENE 01</small></div><div className="view-tools">
                 <button title="בחירה" aria-label="בחירה" className={tool==='select'?'tool-active':''} onClick={()=>setTool('select')}><MousePointer2 size={16}/></button>
