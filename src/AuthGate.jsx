@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from './lib/supabase.js';
-import { LockKeyhole, Mail, UserRound, LogOut, X, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
+import { LockKeyhole, Mail, UserRound, LogOut, X, ShieldCheck, UserPlus, LogIn, Settings } from 'lucide-react';
 
 export default function AuthGate({ children }) {
   const [portalTarget, setPortalTarget] = useState(null);
@@ -78,7 +78,10 @@ export default function AuthGate({ children }) {
         <div className="auth-user-chip">
           <span className="auth-user-avatar">{(profile?.display_name || session.user.email || 'מ').charAt(0).toUpperCase()}</span>
           <span className="auth-user-info"><b>{profile?.display_name || session.user.email}</b><small>{profile?.role === 'admin' ? 'מנהל מערכת' : 'משתמש רשום'}</small></span>
-          {profile?.role === 'admin' && <ShieldCheck size={16} className="auth-admin-mark"/>}
+          {profile?.role === 'admin' && <>
+            <ShieldCheck size={16} className="auth-admin-mark"/>
+            <button className="auth-admin-button" onClick={()=>window.dispatchEvent(new CustomEvent('dimora:navigate', {detail:'ניהול'}))}><Settings size={15}/> ניהול</button>
+          </>}
           <button className="auth-logout" onClick={signOut} title="התנתקות" aria-label="התנתקות"><LogOut size={15}/></button>
         </div>
       </> : <div className="auth-entry-actions">
