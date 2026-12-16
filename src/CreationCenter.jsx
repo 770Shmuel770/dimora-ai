@@ -70,6 +70,11 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
       if (reserveError) {
         let detail = '';
         try { detail = await reserveError.context?.json?.().then(body => body?.error || '').catch(() => ''); } catch {}
+        if (detail === 'creation_limit_reached') {
+          onNotice('הגעת למכסת היצירות החודשית שהוגדרה לחשבון. אפשר לפנות למנהל האתר.');
+          setGenerationMessage('מכסת היצירות החודשית הסתיימה.');
+          return;
+        }
         if (detail === 'insufficient_credits') {
           setCreditBalance(0);
           onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
@@ -79,6 +84,11 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         throw new Error('לא הצלחנו לבדוק או לשמור קרדיטים: ' + (detail || reserveError.message));
       }
       if (!reserved?.success || !reserved?.event_id) {
+        if (reserved?.error === 'creation_limit_reached') {
+          onNotice('הגעת למכסת היצירות החודשית שהוגדרה לחשבון. אפשר לפנות למנהל האתר.');
+          setGenerationMessage('מכסת היצירות החודשית הסתיימה.');
+          return;
+        }
         if (reserved?.error === 'insufficient_credits') {
           setCreditBalance(0);
           onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
