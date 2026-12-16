@@ -4,7 +4,7 @@ import { createImageModel } from './services/tripoClient';
 import ModelViewer from './ModelViewer.jsx';
 import { supabase } from './lib/supabase.js';
 
-export default function CreationCenter({ onNotice, onModelCreated, onViewPlans }) {
+export default function CreationCenter({ onNotice, onViewPlans }) {
   const [mode, setMode] = useState('image');
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState(null);
@@ -61,14 +61,57 @@ export default function CreationCenter({ onNotice, onModelCreated, onViewPlans }
     }
     setIsGenerating(true);
     setModelFile(null);
-    setGenerationMessage('מתחבר למנוע התלת־ממד ומעלה את התמונה...');
+    setGenerationMessage('בודק יתרת קרדיטים ומכין את היצירה...');
+    let reservation = null;
     try {
+      const { data: reserved, error: reserveError } = await supabase.functions.invoke('manage-model-credits', {
+        body: { action: 'reserve' }
+      });
+      if (reserveError) {
+        let detail = '';
+        try { detail = await reserveError.context?.json?.().then(body => body?.error || '').catch(() => ''); } catch {}
+        if (detail === 'insufficient_credits') {
+          setCreditBalance(0);
+          onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
+          setGenerationMessage('אין מספיק קרדיטים ליצירת מודל.');
+          return;
+        }
+        throw new Error('לא הצלחנו לבדוק או לשמור קרדיטים: ' + (detail || reserveError.message));
+      }
+      if (!reserved?.success || !reserved?.event_id) {
+        if (reserved?.error === 'insufficient_credits') {
+          setCreditBalance(0);
+          onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
+          setGenerationMessage('אין מספיק קרדיטים ליצירת מודל.');
+          return;
+        }
+        throw new Error('לא ניתן לשריין קרדיטים ליצירה הזאת.');
+      }
+      reservation = reserved;
+      setCreditBalance(Number(reserved.balance));
+      setGenerationMessage('הקרדיטים נשמרו. מתחבר למנוע התלת־ממד ומעלה את התמונה...');
       const result = await createImageModel(imageFile);
+      const { data: finished, error: finishError } = await supabase.functions.invoke('manage-model-credits', {
+        body: { action: 'complete', event_id: reservation.event_id, file_name: fileName }
+      });
+      if (finishError || !finished?.success) {
+        await supabase.functions.invoke('manage-model-credits', {
+          body: { action: 'refund', event_id: reservation.event_id, reason: 'finalize_failed' }
+        });
+        throw new Error('המודל נוצר, אך שמירת הפרויקט נכשלה. הקרדיטים הוחזרו לחשבון.');
+      }
       setModelFile(result);
-      setGenerationMessage('המודל נוצר בהצלחה. אפשר להוריד את קובץ GLB.');
-      if (onModelCreated) await onModelCreated({ fileName, result });
+      setGenerationMessage('המודל נוצר ונשמר בפרויקטים שלך. נוצלו 20 קרדיטים.');
+      setCreditBalance(Number(reservation.balance));
+      onNotice('המודל נשמר בפרויקטים. נוצלו 20 קרדיטים.');
     } catch (error) {
-      setGenerationMessage(error?.message || 'לא הצלחנו ליצור את המודל. נסה שוב מאוחר יותר.');
+      if (reservation?.event_id) {
+        const { data: refunded } = await supabase.functions.invoke('manage-model-credits', {
+          body: { action: 'refund', event_id: reservation.event_id, reason: 'generation_failed' }
+        });
+        if (refunded?.success) setCreditBalance(Number(refunded.balance));
+      }
+      setGenerationMessage(error?.message || 'לא הצלחנו ליצור את המודל. הקרדיטים הוחזרו אם נשמרו קודם.');
     } finally {
       setIsGenerating(false);
     }
