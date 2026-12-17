@@ -513,6 +513,13 @@ button:disabled{cursor:not-allowed}
 .creation-unlimited-status span{color:#aeb8c5;font-size:11px}
 
 
+.admin-slider-field{display:flex;flex-direction:column;gap:9px;min-width:0;padding:11px 12px;border:1px solid rgba(171,177,205,.2);border-radius:10px;background:rgba(110,92,170,.07)}
+.admin-slider-field>span{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b8bfd0;font-size:11px}
+.admin-slider-field>span b{color:#d8cbff;font-size:12px}
+.admin-slider-field small{color:#9da2b5;font-size:10px;line-height:1.5}
+.admin-entitlements-fields .admin-range{width:100%;min-height:22px;height:22px;padding:0;border:0;background:transparent;accent-color:#9278e8;cursor:pointer}
+.admin-entitlements-fields .admin-range:focus{outline:2px solid rgba(155,131,237,.45);outline-offset:3px;box-shadow:none}
+
 /* Saved generated model projects */
 .saved-projects-page{max-width:1240px;margin:0 auto;padding:36px 42px 54px;color:#edf3ff}
 .saved-projects-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px}
