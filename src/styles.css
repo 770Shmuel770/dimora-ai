@@ -548,3 +548,6 @@ button:disabled{cursor:not-allowed}
 
 .admin-entitlements-fields .admin-number{width:100%;max-width:170px;min-height:34px;padding:6px 9px;border:1px solid rgba(171,177,205,.25);border-radius:8px;background:#171a28;color:#f3f4fb;font:inherit;font-size:12px;direction:ltr;text-align:left}
 .admin-entitlements-fields .admin-number:focus{border-color:#9b83ed;outline:2px solid rgba(155,131,237,.13)}
+
+.admin-entitlements-fields .admin-unlimited-button{align-self:flex-start;min-height:30px;padding:6px 12px;border:1px solid rgba(76,211,166,.45);border-radius:8px;background:rgba(38,155,117,.13);color:#8ce4c5;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.admin-entitlements-fields .admin-unlimited-button:hover{background:rgba(38,155,117,.23);border-color:rgba(76,211,166,.7)}
