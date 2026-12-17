@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ThreePreview from './ThreePreview.jsx';
 import CreationCenter from './CreationCenter.jsx';
+import ModelViewer from './ModelViewer.jsx';
 import Plans from './Plans.jsx';
 import { supabase } from './lib/supabase.js';
 import dimoraLogo from '../לוגו תלת־ממדי עתידני DIMORA AI.png';
@@ -61,6 +62,9 @@ function App() {
     try { return localStorage.getItem('dimora-start-page') || 'בית'; } catch { return 'בית'; }
   });
   const [notice, setNotice] = useState('');
+  const [savedProjects, setSavedProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [projectsError, setProjectsError] = useState('');
   const [bridgeToken, setBridgeToken] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('dimora-bridge-session') || 'null');
@@ -203,6 +207,40 @@ function App() {
   useEffect(() => {
     if (bridgeToken) checkBlenderBridge();
   }, []);
+  useEffect(() => {
+    if (page !== 'הפרויקטים שלי') return;
+    let active = true;
+    setProjectsLoading(true);
+    setProjectsError('');
+    (async () => {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData?.user) throw new Error('כדי לראות את הפרויקטים צריך להתחבר לחשבון.');
+      const { data, error } = await supabase
+        .from('user_projects')
+        .select('id,name,description,status,asset_url,created_at')
+        .eq('user_id', userData.user.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const withLinks = await Promise.all((data || []).map(async project => {
+        if (!project.asset_url) return { ...project, previewUrl: null, downloadUrl: null };
+        const [preview, download] = await Promise.all([
+          supabase.storage.from('dimora-models').createSignedUrl(project.asset_url, 86400),
+          supabase.storage.from('dimora-models').createSignedUrl(project.asset_url, 86400, { download: true })
+        ]);
+        return {
+          ...project,
+          previewUrl: preview.error ? null : preview.data?.signedUrl || null,
+          downloadUrl: download.error ? null : download.data?.signedUrl || null
+        };
+      }));
+      if (active) setSavedProjects(withLinks);
+    })().catch(error => {
+      if (active) setProjectsError(error?.message || 'לא הצלחנו לטעון את הפרויקטים.');
+    }).finally(() => {
+      if (active) setProjectsLoading(false);
+    });
+    return () => { active = false; };
+  }, [page]);
   useEffect(() => {
     document.title = page === 'בית' ? 'DIMORA AI — Create beyond imagination' : `${page} | DIMORA AI`;
   }, [page]);
@@ -397,7 +435,20 @@ function App() {
         <div className="topbar-start"><button className="icon-btn mobile-menu" onClick={toggleMenu} aria-label={mobileOpen || desktopMenuOpen ? "סגירת תפריט" : "פתיחת תפריט"} aria-expanded={window.matchMedia("(max-width: 800px)").matches ? mobileOpen : desktopMenuOpen}>{mobileOpen || desktopMenuOpen ? <X size={16}/> : <Menu size={16}/>}</button><div className="crumb">DIMORA <span>/</span> <b>{page}</b></div></div>
         <div className="topbar-actions"><button className="search-box" onClick={()=>{setSearchOpen(true);setSearchQuery('');}} aria-label="חיפוש בכל DIMORA"><Search size={16}/><span>חיפוש בכל DIMORA</span><kbd>Ctrl + Shift + F</kbd></button>{notificationsEnabled && <div className="notification-wrap"><button className="icon-btn notification" onClick={()=>{setNotificationOpen(open=>!open);setNotifications(items=>items.map(item=>({...item,read:true})));}} aria-label="התראות" aria-expanded={notificationOpen}><Bell size={18}/>{unreadNotifications>0&&<i/>}</button>{notificationOpen&&<div className="notification-panel"><div className="notification-panel-head"><b>התראות</b><span>{notifications.length} הודעות</span></div>{notifications.length===0?<p className="notification-empty">עדיין אין התראות. כשתסתיים יצירת מודל, תופיע כאן הודעה חדשה.</p>:notifications.map(item=><div className="notification-item" key={item.id}><span className="notification-item-icon"><Box size={16}/></span><div><b>{item.title}</b><p>{item.message}</p><small>{item.time}</small></div></div>)}</div>}</div>}<div className="top-avatar">{profileName.trim().charAt(0) || "י"}</div></div>
       </header>
-      {page==='בית' ? <div className="page-content">
+      {page==='הפרויקטים שלי' ? <div className="saved-projects-page">
+        <div className="saved-projects-heading">
+          <div><div className="eyebrow"><span className="eyebrow-line"/> YOUR WORKSPACE</div><h1>הפרויקטים <span>שלי</span></h1><p>כל המודלים שיצרת נשמרים בחשבון הפרטי שלך.</p></div>
+          <button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> יצירת מודל חדש</button>
+        </div>
+        {projectsLoading ? <div className="saved-projects-state">טוען את הפרויקטים השמורים...</div> : projectsError ? <div className="saved-projects-state error">{projectsError}</div> : savedProjects.length === 0 ? <div className="saved-projects-empty"><span><FolderKanban size={25}/></span><h2>עדיין אין לך פרויקטים שמורים</h2><p>אחרי יצירת מודל, קובץ ה־GLB יישמר כאן ותוכל לפתוח או להוריד אותו.</p><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><WandSparkles size={16}/> יצירת המודל הראשון</button></div> : <div className="saved-projects-grid">
+          {savedProjects.map(project=><article className="saved-project-card" key={project.id}>
+            <div className="saved-project-preview">{project.previewUrl ? <ModelViewer src={project.previewUrl}/> : <div className="saved-project-no-preview"><Box size={30}/><span>{project.asset_url ? 'לא ניתן לטעון תצוגה כרגע' : 'לא נשמר קובץ מודל בפרויקט הזה'}</span></div>}</div>
+            <div className="saved-project-details"><div><h2>{project.name}</h2><p>{project.description || 'פרויקט DIMORA AI'}</p><small>{new Date(project.created_at).toLocaleDateString('he-IL')} · {project.status === 'active' ? 'פעיל' : project.status}</small></div>
+              {project.downloadUrl ? <a className="saved-project-download" href={project.downloadUrl} target="_blank" rel="noreferrer"><Download size={16}/> הורדת GLB</a> : <span className="saved-project-unavailable">קובץ לא זמין</span>}
+            </div>
+          </article>)}
+        </div>}
+      </div> : page==='בית' ? <div className="page-content">
         <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> סביבת היצירה שלך</div><h1>כל רעיון מתחיל <span>בדמיון.</span></h1><p>הופכים מחשבות לעולמות תלת־ממדיים. יוצרים, מעצבים ומנפישים — במקום אחד.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>setNotice('עדיין אין פעילות להצגה. הפרויקטים שתיצור יופיעו כאן בהמשך.')}><Clock3 size={16}/> הפעילות שלי</button><button className="primary-btn" onClick={()=>go('מרכז היצירה')}><Plus size={17}/> פרויקט חדש</button></div></section>
         <section className="hero-panel">
           <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
