@@ -545,3 +545,6 @@ button:disabled{cursor:not-allowed}
 .saved-project-unavailable{font-size:9px;color:#7d8eac;white-space:nowrap}
 @media(max-width:800px){.saved-projects-page{padding:27px 20px 40px}.saved-projects-heading{align-items:flex-start;flex-direction:column}.saved-projects-heading h1{font-size:30px}}
 @media(max-width:560px){.saved-projects-page{padding:23px 15px 35px}.saved-projects-grid{grid-template-columns:1fr}.saved-project-preview{height:220px}.saved-project-details{align-items:flex-start;flex-direction:column}.saved-project-download{width:100%;justify-content:center;box-sizing:border-box}}
+
+.admin-entitlements-fields .admin-number{width:100%;max-width:170px;min-height:34px;padding:6px 9px;border:1px solid rgba(171,177,205,.25);border-radius:8px;background:#171a28;color:#f3f4fb;font:inherit;font-size:12px;direction:ltr;text-align:left}
+.admin-entitlements-fields .admin-number:focus{border-color:#9b83ed;outline:2px solid rgba(155,131,237,.13)}
