@@ -188,8 +188,8 @@ function App() {
             admin_edit_unlimited: Boolean(entitlement.unlimited_credits),
             creations_this_month: Number(entitlement.creations_this_month || 0),
             admin_edit_plan: user.plan || 'free',
-            admin_edit_balance: String(user.credit_balance ?? 0),
-            admin_edit_limit: entitlement.creation_limit == null ? '' : String(entitlement.creation_limit),
+            admin_edit_balance: entitlement.unlimited_credits ? '0' : String(user.credit_balance ?? 0),
+            admin_edit_limit: entitlement.creation_limit == null ? '0' : String(entitlement.creation_limit),
             admin_edit_unlimited: Boolean(entitlement.unlimited_credits)
           };
         }));
@@ -277,10 +277,10 @@ function App() {
   const saveAdminUserEntitlements = async user => {
     const plan = user.admin_edit_plan ?? user.plan ?? 'free';
     const balance = Number(user.admin_edit_balance ?? user.credit_balance ?? 0);
-    const limitText = user.admin_edit_limit !== undefined
-      ? String(user.admin_edit_limit)
-      : (user.creation_limit == null ? '' : String(user.creation_limit));
-    const creationLimit = limitText.trim() === '' ? null : Number(limitText);
+    const limitText = user.admin_edit_limit !== undefined ? String(user.admin_edit_limit) : (user.creation_limit == null ? '0' : String(user.creation_limit));
+    const requestedLimit = Number(limitText);
+    const creationLimit = requestedLimit < 1 ? null : requestedLimit;
+    const unlimitedCredits = balance < 1;
     if (!Number.isInteger(balance) || balance < 0 || balance > 1000000 ||
         (creationLimit !== null && (!Number.isInteger(creationLimit) || creationLimit < 0 || creationLimit > 100000))) {
       setNotice('בדוק את הערכים: קרדיטים ומספר יצירות חייבים להיות מספרים שלמים וחיוביים.');
@@ -293,17 +293,17 @@ function App() {
         p_plan: plan,
         p_credit_balance: balance,
         p_creation_limit: creationLimit,
-        p_unlimited_credits: Boolean(user.admin_edit_unlimited ?? user.unlimited_credits)
+        p_unlimited_credits: unlimitedCredits
       });
       if (error) throw error;
       if (!data?.success) throw new Error('העדכון לא אושר על ידי השרת.');
       setAdminUsers(items => items.map(item => item.user_id === user.user_id ? {
         ...item, plan, credit_balance: balance, creation_limit: creationLimit,
-        unlimited_credits: Boolean(user.admin_edit_unlimited ?? user.unlimited_credits),
+        unlimited_credits: unlimitedCredits,
         subscription_status: 'active',
-        admin_edit_plan: plan, admin_edit_balance: String(balance),
-        admin_edit_limit: creationLimit == null ? '' : String(creationLimit),
-        admin_edit_unlimited: Boolean(user.admin_edit_unlimited ?? user.unlimited_credits)
+        admin_edit_plan: plan, admin_edit_balance: unlimitedCredits ? '0' : String(balance),
+        admin_edit_limit: creationLimit == null ? '0' : String(creationLimit),
+        admin_edit_unlimited: unlimitedCredits
       } : item));
       setNotice('ההרשאות של המשתמש עודכנו ונשמרו בשרת.');
     } catch (error) {
@@ -531,12 +531,11 @@ function App() {
               <div className="admin-entitlements-fields">
                 <label><span>מסלול משתמש</span><select value={user.admin_edit_plan ?? user.plan ?? 'free'} onChange={e=>{
                   const plan=e.target.value;
-                  const defaults={free:{credits:100,limit:'5'},pro:{credits:500,limit:'20'},business:{credits:2000,limit:''}}[plan];
+                  const defaults={free:{credits:100,limit:'5'},pro:{credits:500,limit:'20'},business:{credits:2000,limit:'0'}}[plan];
                   setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_plan:plan,admin_edit_balance:String(defaults.credits),admin_edit_limit:defaults.limit}:item));
                 }}><option value="free">Free</option><option value="pro">Pro</option><option value="business">Pro Business</option></select></label>
-                <label><span>יתרת קרדיטים</span><input type="number" min="0" max="1000000" step="1" value={user.admin_edit_balance ?? String(user.credit_balance ?? 0)} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_balance:e.target.value}:item))}/></label>
-                <label className="admin-unlimited-toggle"><span>קרדיטים ללא הגבלה</span><input type="checkbox" checked={Boolean(user.admin_edit_unlimited ?? user.unlimited_credits)} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_unlimited:e.target.checked}:item))}/><small>המשתמש יוכל ליצור בלי להפחית קרדיטים.</small></label>
-                <label><span>מכסת יצירות בחודש</span><input type="number" min="0" max="100000" step="1" placeholder="ללא הגבלה" value={user.admin_edit_limit !== undefined ? user.admin_edit_limit : (user.creation_limit==null?'':String(user.creation_limit))} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_limit:e.target.value}:item))}/></label>
+                <label className="admin-slider-field"><span>יתרת קרדיטים <b>{Number(user.admin_edit_balance ?? user.credit_balance ?? 0) < 1 ? 'ללא הגבלה' : Number(user.admin_edit_balance ?? user.credit_balance ?? 0).toLocaleString('he-IL')}</b></span><input className="admin-range" type="range" min="0" max="10000" step="1" value={Math.max(0,Math.min(10000,Number(user.admin_edit_balance ?? user.credit_balance ?? 0)))} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_balance:e.target.value,admin_edit_unlimited:Number(e.target.value)<1}:item))}/><small>גרור את המחוון. 0 = קרדיטים ללא הגבלה.</small></label>
+                <label className="admin-slider-field"><span>מכסת יצירות בחודש <b>{Number(user.admin_edit_limit ?? user.creation_limit ?? 0) < 1 ? 'ללא הגבלה' : Number(user.admin_edit_limit ?? user.creation_limit).toLocaleString('he-IL')}</b></span><input className="admin-range" type="range" min="0" max="1000" step="1" value={Math.max(0,Math.min(1000,Number(user.admin_edit_limit ?? user.creation_limit ?? 0)))} onChange={e=>setAdminUsers(items=>items.map(item=>item.user_id===user.user_id?{...item,admin_edit_limit:e.target.value}:item))}/><small>גרור את המחוון. 0 = אפשר ליצור מודלים ללא הגבלה.</small></label>
               </div>
               <div className="admin-entitlements-footer"><small>השאר את מכסת היצירות ריקה כדי לאפשר יצירות ללא הגבלה. בחירת מסלול ממלאת ערכי ברירת מחדל שאפשר לשנות.</small><button disabled={adminSavingUserId===user.user_id} onClick={()=>saveAdminUserEntitlements(user)}>{adminSavingUserId===user.user_id?'שומר...':'שמירת הרשאות'} <Save size={15}/></button></div>
             </section>
