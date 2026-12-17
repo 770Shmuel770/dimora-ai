@@ -67,6 +67,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
     setModelFile(null);
     setGenerationMessage('בודק יתרת קרדיטים ומכין את היצירה...');
     let reservation = null;
+    let uploadedAssetPath = null;
     try {
       const { data: reserved, error: reserveError } = await supabase.functions.invoke('manage-model-credits', {
         body: { action: 'reserve' }
@@ -106,26 +107,58 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
       setUnlimitedCredits(Boolean(reserved.unlimited_credits));
       setGenerationMessage('הקרדיטים נשמרו. מתחבר למנוע התלת־ממד ומעלה את התמונה...');
       const result = await createImageModel(imageFile);
+      setGenerationMessage('המודל נוצר. מוריד ושומר את קובץ ה־GLB בפרויקט הפרטי שלך...');
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData?.user) throw new Error('פג תוקף החיבור לחשבון. התחבר מחדש ונסה שוב.');
+
+      const modelResponse = await fetch(result.url);
+      if (!modelResponse.ok) throw new Error('לא הצלחנו להוריד את קובץ המודל מהשרת.');
+      const modelBlob = await modelResponse.blob();
+      if (!modelBlob.size) throw new Error('שרת המידול החזיר קובץ GLB ריק.');
+      if (modelBlob.size > 100 * 1024 * 1024) throw new Error('קובץ המודל גדול ממגבלת האחסון של 100MB.');
+
+      uploadedAssetPath = `${userData.user.id}/${reservation.event_id}.glb`;
+      const { error: uploadError } = await supabase.storage
+        .from('dimora-models')
+        .upload(uploadedAssetPath, modelBlob, {
+          contentType: 'model/gltf-binary',
+          cacheControl: '3600',
+          upsert: false
+        });
+      if (uploadError) throw new Error('המודל נוצר, אך לא הצלחנו לשמור את קובץ ה־GLB: ' + uploadError.message);
+
+      const { data: previewLink, error: previewError } = await supabase.storage
+        .from('dimora-models')
+        .createSignedUrl(uploadedAssetPath, 86400);
+      if (previewError || !previewLink?.signedUrl) throw new Error('הקובץ נשמר, אך לא הצלחנו להכין קישור לתצוגה.');
+
+      const { data: downloadLink, error: downloadError } = await supabase.storage
+        .from('dimora-models')
+        .createSignedUrl(uploadedAssetPath, 86400, { download: true });
+      if (downloadError || !downloadLink?.signedUrl) throw new Error('הקובץ נשמר, אך לא הצלחנו להכין קישור להורדה.');
+
       const { data: finished, error: finishError } = await supabase.functions.invoke('manage-model-credits', {
-        body: { action: 'complete', event_id: reservation.event_id, file_name: fileName }
+        body: {
+          action: 'complete',
+          event_id: reservation.event_id,
+          file_name: fileName,
+          asset_path: uploadedAssetPath
+        }
       });
       if (finishError || !finished?.success) {
-        const { data: refunded } = await supabase.functions.invoke('manage-model-credits', {
-          body: { action: 'refund', event_id: reservation.event_id, reason: 'finalize_failed' }
-        });
-        if (refunded?.success) {
-          setCreditBalance(Number(refunded.balance));
-          setUnlimitedCredits(Boolean(refunded.unlimited_credits));
-        }
-        reservation = null;
-        throw new Error('המודל נוצר, אך שמירת הפרויקט נכשלה. הקרדיטים הוחזרו לחשבון.');
+        throw new Error('המודל הועלה לאחסון, אך רישום הפרויקט נכשל: ' + (finished?.message || finishError?.message || finished?.error || 'שגיאה לא ידועה'));
       }
-      setModelFile(result);
-      setGenerationMessage('המודל נוצר ונשמר בפרויקטים שלך. נוצלו 20 קרדיטים.');
+
+      setModelFile({ ...result, url: previewLink.signedUrl, downloadUrl: downloadLink.signedUrl, storagePath: uploadedAssetPath });
+      setGenerationMessage('המודל נוצר, נשמר באחסון הפרטי ומופיע בפרויקטים שלך.');
       setCreditBalance(Number(reservation.balance));
       setUnlimitedCredits(Boolean(reservation.unlimited_credits));
-      onNotice('המודל נשמר בפרויקטים. נוצלו 20 קרדיטים.');
+      reservation = null;
+      onNotice('המודל נשמר בהצלחה בפרויקטים שלך.');
     } catch (error) {
+      if (uploadedAssetPath) {
+        await supabase.storage.from('dimora-models').remove([uploadedAssetPath]).catch(() => {});
+      }
       if (reservation?.event_id) {
         const { data: refunded } = await supabase.functions.invoke('manage-model-credits', {
           body: { action: 'refund', event_id: reservation.event_id, reason: 'generation_failed' }
@@ -164,7 +197,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         {!unlimitedCredits && creditBalance === 0 && <div className="creation-no-credits" role="status"><div><b>נגמרו לך הקרדיטים</b><span>כדי להמשיך ליצור, אפשר לעבור לעמוד המסלולים ולבדוק את האפשרויות.</span></div><button onClick={onViewPlans}>לצפייה במסלולים <ArrowUpLeft size={15}/></button></div>}
         <button className="creation-submit" onClick={start} disabled={isGenerating || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
-        {modelFile && <a className="creation-submit" href={modelFile.url} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
+        {modelFile && <a className="creation-submit" href={modelFile.downloadUrl} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
         <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
       </section>
       <aside className="creation-side">
