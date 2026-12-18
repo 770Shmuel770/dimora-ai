@@ -185,7 +185,6 @@ function App() {
             ...user,
             creation_limit: entitlement.creation_limit ?? null,
             unlimited_credits: Boolean(entitlement.unlimited_credits),
-            admin_edit_unlimited: Boolean(entitlement.unlimited_credits),
             creations_this_month: Number(entitlement.creations_this_month || 0),
             admin_edit_plan: user.plan || 'free',
             admin_edit_balance: entitlement.unlimited_credits ? '0' : String(user.credit_balance ?? 0),
