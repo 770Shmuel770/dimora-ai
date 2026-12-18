@@ -44,7 +44,7 @@ model_cache = modal.Volume.from_name("dimora-sf3d-cache", create_if_missing=True
 backend_secret = modal.Secret.from_name("dimora-backend")
 
 
-@ app.function(
+@app.function(
     image=image,
     gpu="A10",
     timeout=900,
