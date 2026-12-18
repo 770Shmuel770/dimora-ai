@@ -47,7 +47,9 @@ backend_secret = modal.Secret.from_name("dimora-backend")
 @app.function(
     image=image,
     gpu="A10",
+    memory=16384,
     timeout=900,
+    startup_timeout=900,
     scaledown_window=120,
     max_containers=1,
     secrets=[backend_secret],
