@@ -106,12 +106,19 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
       setCreditBalance(Number(reserved.balance));
       setUnlimitedCredits(Boolean(reserved.unlimited_credits));
       setGenerationMessage('הקרדיטים נשמרו. מתחבר למנוע התלת־ממד ומעלה את התמונה...');
-      const result = await createImageModel(imageFile);
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData?.session?.access_token) {
+        throw new Error('פג תוקף החיבור לחשבון. התחבר מחדש ונסה שוב.');
+      }
+      const result = await createImageModel(imageFile, {
+        accessToken: sessionData.session.access_token,
+        eventId: reservation.event_id
+      });
       setGenerationMessage('המודל נוצר. מוריד ושומר את קובץ ה־GLB בפרויקט הפרטי שלך...');
       const { data: userData, error: userError } = await supabase.auth.getUser();
       if (userError || !userData?.user) throw new Error('פג תוקף החיבור לחשבון. התחבר מחדש ונסה שוב.');
 
-      const modelResponse = await fetch(result.url);
+      const modelResponse = await fetch(result.url);\n      if (result.objectUrl) URL.revokeObjectURL(result.url);
       if (!modelResponse.ok) throw new Error('לא הצלחנו להוריד את קובץ המודל מהשרת.');
       const modelBlob = await modelResponse.blob();
       if (!modelBlob.size) throw new Error('שרת המידול החזיר קובץ GLB ריק.');
@@ -198,7 +205,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         <button className="creation-submit" onClick={start} disabled={isGenerating || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.downloadUrl} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
-        <p className="creation-disclaimer"><ShieldCheck size={14}/> חשוב: בניסוי זה התמונה נשלחת ישירות ל־Space ציבורי שמנוהל על ידי משתמש אחר ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות. המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
+        <p className="creation-disclaimer"><ShieldCheck size={14}/> {import.meta.env.VITE_DIMORA_MODEL_API_URL ? 'התמונה נשלחת למנוע Stable Fast 3D של DIMORA דרך שרת GPU.' : 'עד להפעלת שרת DIMORA החדש, התמונה נשלחת ל־Space ציבורי ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות.'} המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
       </section>
       <aside className="creation-side">
         <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Stable Fast 3D · בדיקת API</span><span>TEST</span></div><div className={`creation-preview-art ${modelFile ? 'has-model' : ''}`}>{modelFile ? <ModelViewer src={modelFile.url}/> : <><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></>}</div><h3>{modelFile ? 'המודל שלך מוכן לתצוגה' : 'המודל הראשון של DIMORA'}</h3><p>{modelFile ? 'אפשר לסובב את המודל ולשנות את זווית הצפייה. קובץ GLB זמין להורדה.' : 'החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יוצג כאן המודל התלת־ממדי.'}</p></div>
