@@ -64,6 +64,7 @@ def api():
     from fastapi.responses import Response
     from PIL import Image
 
+    from huggingface_hub import login, logout
     from sf3d.system import SF3D
     from sf3d.utils import remove_background, resize_foreground
 
@@ -81,12 +82,18 @@ def api():
     anon_key = os.environ["SUPABASE_ANON_KEY"]
     service_key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
-    # Load once per warm container. The Hugging Face token is read from HF_TOKEN.
-    model = SF3D.from_pretrained(
-        "stabilityai/stable-fast-3d",
-        config_name="config.yaml",
-        weight_name="model.safetensors",
-    )
+    # Authenticate only while downloading the gated weights; remove the cached
+    # token immediately so it is not left on the persistent model-cache volume.
+    login(token=os.environ["HF_TOKEN"], add_to_git_credential=False)
+    try:
+        model = SF3D.from_pretrained(
+            "stabilityai/stable-fast-3d",
+            config_name="config.yaml",
+            weight_name="model.safetensors",
+        )
+    finally:
+        logout()
+
     model.eval()
     model = model.to("cuda")
     rembg_session = rembg.new_session()
