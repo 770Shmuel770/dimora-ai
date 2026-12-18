@@ -118,9 +118,10 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
       const { data: userData, error: userError } = await supabase.auth.getUser();
       if (userError || !userData?.user) throw new Error('פג תוקף החיבור לחשבון. התחבר מחדש ונסה שוב.');
 
-      const modelResponse = await fetch(result.url);\n      if (result.objectUrl) URL.revokeObjectURL(result.url);
+      const modelResponse = await fetch(result.url);
       if (!modelResponse.ok) throw new Error('לא הצלחנו להוריד את קובץ המודל מהשרת.');
       const modelBlob = await modelResponse.blob();
+      if (result.objectUrl) URL.revokeObjectURL(result.url);
       if (!modelBlob.size) throw new Error('שרת המידול החזיר קובץ GLB ריק.');
       if (modelBlob.size > 100 * 1024 * 1024) throw new Error('קובץ המודל גדול ממגבלת האחסון של 100MB.');
 
