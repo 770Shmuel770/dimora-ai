@@ -4,7 +4,7 @@ import { Client, handle_file } from '@gradio/client';
 // Its runtime may restart or return a transient HTML/error page instead of API JSON.
 const SPACE_URL = 'https://upsampler-stable-fast-3d.hf.space';
 const API_NAME = '/image_to_glb';
-const MODAL_API_URL = (import.meta.env.VITE_DIMORA_MODEL_API_URL || '').replace(/\\/+$/, '');
+const MODAL_API_URL = (import.meta.env.VITE_DIMORA_MODEL_API_URL || '').replace(/\/+$/, '');
 
 let clientPromise;
 
