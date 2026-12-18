@@ -4,6 +4,7 @@ import { Client, handle_file } from '@gradio/client';
 // Its runtime may restart or return a transient HTML/error page instead of API JSON.
 const SPACE_URL = 'https://upsampler-stable-fast-3d.hf.space';
 const API_NAME = '/image_to_glb';
+const MODAL_API_URL = (import.meta.env.VITE_DIMORA_MODEL_API_URL || '').replace(/\\/+$/, '');
 
 let clientPromise;
 
@@ -41,6 +42,33 @@ function explainError(error) {
   }
 
   return new Error('שרת המידול החזיר שגיאה: ' + message.slice(0, 260));
+}
+
+async function createWithModal(imageFile, credentials) {
+  if (!credentials?.accessToken || !credentials?.eventId) {
+    throw new Error('לא ניתן לאמת את החשבון או את הזמנת היצירה. התחבר מחדש ונסה שוב.');
+  }
+  const form = new FormData();
+  form.append('image', imageFile, imageFile.name || 'image.png');
+  form.append('event_id', credentials.eventId);
+  const response = await fetch(`${MODAL_API_URL}/generate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${credentials.accessToken}` },
+    body: form
+  });
+  if (!response.ok) {
+    let detail = '';
+    try { detail = (await response.json())?.detail || ''; }
+    catch { detail = (await response.text().catch(() => '')).slice(0, 160); }
+    throw new Error(detail || `שרת המידול החזיר שגיאת HTTP ${response.status}.`);
+  }
+  const type = (response.headers.get('content-type') || '').toLowerCase();
+  if (!type.includes('model/gltf-binary') && !type.includes('application/octet-stream')) {
+    throw new Error('שרת המידול החזיר תשובה שאינה קובץ GLB.');
+  }
+  const blob = await response.blob();
+  if (!blob.size) throw new Error('שרת המידול החזיר קובץ GLB ריק.');
+  return { url: URL.createObjectURL(blob), name: 'dimora-model.glb', objectUrl: true };
 }
 
 async function inspectSpaceConfig() {
@@ -81,7 +109,7 @@ async function callModelApi(imageFile) {
  * Sends the image to the public Stable Fast 3D Space.
  * Do not upload private or sensitive images to this community-hosted service.
  */
-export async function createImageModel(imageFile) {
+export async function createImageModel(imageFile, credentials = {}) {
   if (!(imageFile instanceof File)) {
     throw new Error('צריך לבחור קובץ תמונה לפני יצירת המודל.');
   }
@@ -89,6 +117,8 @@ export async function createImageModel(imageFile) {
   if (!imageFile.type?.startsWith('image/')) {
     throw new Error('אפשר ליצור מודל מקובץ תמונה בלבד.');
   }
+
+  if (MODAL_API_URL) return createWithModal(imageFile, credentials);
 
   let result;
   try {
@@ -124,6 +154,7 @@ export async function createImageModel(imageFile) {
 
   return {
     url,
-    name: output?.orig_name || 'dimora-model.glb'
+    name: output?.orig_name || 'dimora-model.glb',
+    objectUrl: false
   };
 }
