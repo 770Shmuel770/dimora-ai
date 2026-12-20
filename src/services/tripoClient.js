@@ -60,6 +60,10 @@ async function createWithModal(imageFile, credentials) {
     let detail = '';
     try { detail = (await response.json())?.detail || ''; }
     catch { detail = (await response.text().catch(() => '')).slice(0, 160); }
+    const quotaText = String(detail).toLowerCase();
+    if ([402, 429].includes(response.status) || /spend limit|usage limit|insufficient.*credit|credit.*exhaust|quota.*exceed|billing limit/.test(quotaText)) {
+      throw new Error('DIMORA_FREE_CREDIT_EXHAUSTED: הקרדיט החינמי של שרת DIMORA הסתיים או שמגבלת השימוש הופעלה. יצירת המודלים הושהתה עד לחידוש הקרדיט.');
+    }
     throw new Error(detail || `שרת המידול החזיר שגיאת HTTP ${response.status}.`);
   }
   const type = (response.headers.get('content-type') || '').toLowerCase();
