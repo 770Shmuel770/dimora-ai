@@ -16,6 +16,7 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
   const [creditBalance, setCreditBalance] = useState(null);
   const [unlimitedCredits, setUnlimitedCredits] = useState(false);
   const [freeComputePaused, setFreeComputePaused] = useState(false);
+  const modalBackendConfigured = Boolean((import.meta.env.VITE_DIMORA_MODEL_API_URL || '').trim());
 
   useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
 
@@ -212,12 +213,13 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         </label>{image && <button className="remove-image" onClick={()=>{URL.revokeObjectURL(image);setImage(null);setImageFile(null);setFileName('');setModelFile(null);setGenerationMessage('');}}><X size={14}/> הסר תמונה</button>}</div>}
         <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>Stable Fast 3D · חיצוני</b></div></div>
         {freeComputePaused && <div className="creation-no-credits" role="status"><div><b>יצירת המודלים מושהית זמנית</b><span>הקרדיט החינמי של שרת DIMORA הסתיים או שמגבלת השימוש הופעלה. היצירה תתחדש לאחר חידוש הקרדיט.</span></div></div>}
-        {unlimitedCredits && <div className="creation-unlimited-status" role="status"><b>קרדיטים ללא הגבלה</b><span>אפשר ליצור בלי להפחית קרדיטים מהחשבון.</span></div>}
+        {unlimitedCredits && <div className="creation-unlimited-status" role="status"><b>קרדיטים בחשבון DIMORA ללא הגבלה</b><span>הגדרה זו נוגעת לקרדיטים באתר בלבד; היא אינה מעניקה זמן GPU או קרדיט ב־Modal.</span></div>}
+        {!modalBackendConfigured && <div className="creation-no-credits" role="status"><div><b>שרת המידול של DIMORA עדיין לא חובר</b><span>יצירת מודלים תופעל לאחר פרסום שרת Modal והגדרת כתובת ה־API. לא תישלח תמונה לשרת Hugging Face הציבורי.</span></div></div>}
         {!unlimitedCredits && creditBalance === 0 && <div className="creation-no-credits" role="status"><div><b>נגמרו לך הקרדיטים</b><span>כדי להמשיך ליצור, אפשר לעבור לעמוד המסלולים ולבדוק את האפשרויות.</span></div><button onClick={onViewPlans}>לצפייה במסלולים <ArrowUpLeft size={15}/></button></div>}
-        <button className="creation-submit" onClick={start} disabled={isGenerating || freeComputePaused || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
+        <button className="creation-submit" onClick={start} disabled={isGenerating || freeComputePaused || !modalBackendConfigured || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.downloadUrl} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
-        <p className="creation-disclaimer"><ShieldCheck size={14}/> {import.meta.env.VITE_DIMORA_MODEL_API_URL ? 'התמונה נשלחת למנוע Stable Fast 3D של DIMORA דרך שרת GPU.' : 'עד להפעלת שרת DIMORA החדש, התמונה נשלחת ל־Space ציבורי ב־Hugging Face. אין להעלות תמונות פרטיות או רגישות.'} המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
+        <p className="creation-disclaimer"><ShieldCheck size={14}/> {modalBackendConfigured ? 'התמונה נשלחת למנוע Stable Fast 3D של DIMORA דרך שרת GPU.' : 'שרת DIMORA עדיין לא פורסם; לא תתבצע שליחת תמונות למנוע חיצוני.'} המנוע עשוי להיות עמוס או לא זמין. Powered by Stability AI.</p>
       </section>
       <aside className="creation-side">
         <div className="creation-preview-card"><div className="preview-top"><span><span className="preview-live"/> Stable Fast 3D · בדיקת API</span><span>TEST</span></div><div className={`creation-preview-art ${modelFile ? 'has-model' : ''}`}>{modelFile ? <ModelViewer src={modelFile.url}/> : <><div className="preview-ring ring-one"/><div className="preview-ring ring-two"/><div className="preview-cube"><div/></div><span className="preview-spark spark-one">✦</span><span className="preview-spark spark-two">✧</span></>}</div><h3>{modelFile ? 'המודל שלך מוכן לתצוגה' : 'המודל הראשון של DIMORA'}</h3><p>{modelFile ? 'אפשר לסובב את המודל ולשנות את זווית הצפייה. קובץ GLB זמין להורדה.' : 'החיבור למנוע מתבצע אוטומטית כשלוחצים על יצירת מודל. לאחר הצלחה יוצג כאן המודל התלת־ממדי.'}</p></div>
