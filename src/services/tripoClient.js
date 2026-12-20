@@ -122,43 +122,9 @@ export async function createImageModel(imageFile, credentials = {}) {
     throw new Error('אפשר ליצור מודל מקובץ תמונה בלבד.');
   }
 
-  if (MODAL_API_URL) return createWithModal(imageFile, credentials);
-
-  let result;
-  try {
-    result = await callModelApi(imageFile);
-  } catch (firstError) {
-    const firstMessage = getErrorText(firstError);
-
-    // A network-filter redirect is not a transient Space restart; do not retry it.
-    if (isFilterRedirect(firstMessage)) {
-      throw explainError(firstError);
-    }
-
-    // A stale Gradio client can survive a Space restart. Discard it and reconnect once.
-    if (!isConnectionError(firstMessage) || isQuotaError(firstMessage)) {
-      throw explainError(firstError);
-    }
-
-    resetClient();
-    try {
-      result = await callModelApi(imageFile);
-    } catch (retryError) {
-      resetClient();
-      throw explainError(retryError);
-    }
+  if (!MODAL_API_URL) {
+    throw new Error('שרת DIMORA ב־Modal עדיין לא חובר. יצירת מודלים תופעל לאחר פרסום השרת והגדרת כתובת ה־API.');
   }
+  return createWithModal(imageFile, credentials);
 
-  const output = result?.data?.[0];
-  const url = typeof output === 'string' ? output : output?.url || output?.path;
-
-  if (!url) {
-    throw new Error('שרת Stable Fast 3D הגיב, אבל לא החזיר קובץ GLB תקין.');
-  }
-
-  return {
-    url,
-    name: output?.orig_name || 'dimora-model.glb',
-    objectUrl: false
-  };
 }
