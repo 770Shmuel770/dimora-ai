@@ -86,24 +86,12 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
           setGenerationMessage('מכסת היצירות החודשית הסתיימה.');
           return;
         }
-        if (detail === 'insufficient_credits') {
-          setCreditBalance(0);
-          onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
-          setGenerationMessage('אין מספיק קרדיטים ליצירת מודל.');
-          return;
-        }
         throw new Error('לא הצלחנו לבדוק או לשמור קרדיטים: ' + (detail || reserveError.message));
       }
       if (!reserved?.success || !reserved?.event_id) {
         if (reserved?.error === 'creation_limit_reached') {
           onNotice('הגעת למכסת היצירות החודשית שהוגדרה לחשבון. אפשר לפנות למנהל האתר.');
           setGenerationMessage('מכסת היצירות החודשית הסתיימה.');
-          return;
-        }
-        if (reserved?.error === 'insufficient_credits') {
-          setCreditBalance(0);
-          onNotice('נגמרו הקרדיטים בחשבון. אפשר לעבור לעמוד המסלולים.');
-          setGenerationMessage('אין מספיק קרדיטים ליצירת מודל.');
           return;
         }
         throw new Error('לא ניתן לשריין קרדיטים ליצירה הזאת.');
@@ -213,9 +201,8 @@ export default function CreationCenter({ onNotice, onViewPlans }) {
         </label>{image && <button className="remove-image" onClick={()=>{URL.revokeObjectURL(image);setImage(null);setImageFile(null);setFileName('');setModelFile(null);setGenerationMessage('');}}><X size={14}/> הסר תמונה</button>}</div>}
         <div className="creation-options"><div><span>רמת פירוט</span><b>סטנדרטית</b></div><div><span>תוצאה</span><b>קובץ GLB</b></div><div><span>מנוע</span><b>Stable Fast 3D · חיצוני</b></div></div>
         {freeComputePaused && <div className="creation-no-credits" role="status"><div><b>יצירת המודלים מושהית זמנית</b><span>הקרדיט החינמי של שרת DIMORA הסתיים או שמגבלת השימוש הופעלה. היצירה תתחדש לאחר חידוש הקרדיט.</span></div></div>}
-        {unlimitedCredits && <div className="creation-unlimited-status" role="status"><b>קרדיטים בחשבון DIMORA ללא הגבלה</b><span>הגדרה זו נוגעת לקרדיטים באתר בלבד; היא אינה מעניקה זמן GPU או קרדיט ב־Modal.</span></div>}
+        {unlimitedCredits && <div className="creation-unlimited-status" role="status"><b>קרדיטים לעריכה ללא הגבלה</b><span>הקרדיטים האלה משמשים לעריכה. יצירת מודלים מוגבלת לפי מכסת היצירות החודשית.</span></div>}
         {!modalBackendConfigured && <div className="creation-no-credits" role="status"><div><b>שרת המידול של DIMORA עדיין לא חובר</b><span>יצירת מודלים תופעל לאחר פרסום שרת Modal והגדרת כתובת ה־API. לא תישלח תמונה לשרת Hugging Face הציבורי.</span></div></div>}
-        {!unlimitedCredits && creditBalance === 0 && <div className="creation-no-credits" role="status"><div><b>נגמרו לך הקרדיטים</b><span>כדי להמשיך ליצור, אפשר לעבור לעמוד המסלולים ולבדוק את האפשרויות.</span></div><button onClick={onViewPlans}>לצפייה במסלולים <ArrowUpLeft size={15}/></button></div>}
         <button className="creation-submit" onClick={start} disabled={isGenerating || freeComputePaused || !modalBackendConfigured || mode === 'text' || !imageFile}><WandSparkles size={18}/> {isGenerating ? 'יוצר מודל...' : 'צור מודל תלת־ממדי'} {isGenerating ? <LoaderCircle size={17}/> : <ArrowUpLeft size={17}/>}</button>
         {generationMessage && <p className="creation-disclaimer" role="status">{generationMessage}</p>}
         {modelFile && <a className="creation-submit" href={modelFile.downloadUrl} target="_blank" rel="noreferrer"><Download size={17}/> הורדת מודל GLB</a>}
