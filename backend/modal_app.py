@@ -182,15 +182,15 @@ def api():
             processed = resize_foreground(processed, 0.85)
             with torch.no_grad():
                 with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-                    meshes, _ = model.run_image(
-                        [processed],
+                    mesh, _ = model.run_image(
+                        processed,
                         bake_resolution=1024,
                         remesh="none",
                         vertex_count=-1,
                     )
-            if not meshes:
+            if mesh is None or getattr(mesh, "is_empty", True):
                 raise RuntimeError("SF3D returned no mesh.")
-            glb_bytes = meshes[0].export(file_type="glb", include_normals=True)
+            glb_bytes = mesh.export(file_type="glb", include_normals=True)
             if not isinstance(glb_bytes, bytes) or not glb_bytes:
                 raise RuntimeError("SF3D returned an empty GLB.")
         except HTTPException:
