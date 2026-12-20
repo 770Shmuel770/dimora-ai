@@ -11,11 +11,12 @@ MODEL_REPO = "https://github.com/Stability-AI/stable-fast-3d"
 image = (
     modal.Image.from_registry(
         "nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04",
-        add_python="3.10",
+        add_python="3.11",
     )
     .apt_install(
         "git",
         "build-essential",
+        "clang",
         "cmake",
         "ninja-build",
         "libgl1",
